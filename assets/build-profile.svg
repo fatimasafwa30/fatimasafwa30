@@ -1,0 +1,662 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 640" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Fatima Safwa — A profile that builds itself</title>
+  <desc id="desc">Animated developer profile card for Fatima Safwa (fatimasafwa30). Four named cursors (Frontend, Backend, Database, Deploy) drag and snap the header, stack strips, and four featured project cards (REPO IQ, Support Intelligence Agent, MediLink AI, and VeraTrace where her role is UI Developer) over grey skeleton blocks, hold the finished view, and loop smoothly. With reduced motion, displays the finished static frame.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      .bg-canvas { fill: #09090b; }
+      .card-shell { fill: #111113; stroke: #27272a; stroke-width: 1.5; }
+      .card-inner { fill: #18181b; stroke: #27272a; stroke-width: 1.25; }
+      .skel-shell { fill: #141416; stroke: #27272a; stroke-width: 1.25; stroke-dasharray: 5 4; }
+      .skel-bar { fill: #27272a; }
+      .skel-bar-hi { fill: #3f3f46; }
+      .txt-primary { fill: #fafafa; }
+      .txt-secondary { fill: #e4e4e7; }
+      .txt-muted { fill: #a1a1aa; }
+      .txt-dim { fill: #71717a; }
+      .txt-soft-red { fill: #f87171; }
+      .grid-dot { fill: #27272a; }
+
+      /* Static finished defaults (shown if animations are unsupported or reduced-motion is enabled) */
+      .skel-layer { opacity: 0; }
+      .status-building { opacity: 0; }
+      .status-built { opacity: 1; }
+      .progress-fill {
+        transform-box: fill-box;
+        transform-origin: left center;
+        transform: scaleX(1);
+      }
+      .snap-ring { opacity: 0; fill: none; stroke-width: 2; }
+      .cursor-frontend { opacity: 1; transform: translate(520px, 100px); }
+      .cursor-backend  { opacity: 1; transform: translate(546px, 198px); }
+      .cursor-database { opacity: 1; transform: translate(216px, 272px); }
+      .cursor-deploy   { opacity: 1; transform: translate(394px, 581px); }
+
+      /* =====================================================================
+         18-SECOND SMOOTH LOOP CHOREOGRAPHY
+         - 0%–3%:   Skeleton canvas + shimmer
+         - 3%–58%:  Cursors drag and snap their own matching blocks into place
+         - 58%–91%: Hold finished view (~5.9s, exceeding the 5s target)
+         - 91%–98%: Smooth dissolve back to skeleton state for seamless loop
+         ===================================================================== */
+
+      /* Skeleton shimmer and per-slot fade out right as its card snaps in */
+      .skel-shimmer { animation: skel-pulse 1.4s ease-in-out infinite; }
+      @keyframes skel-pulse {
+        0%, 100% { opacity: 0.45; }
+        50%      { opacity: 0.9; }
+      }
+
+      .skel-header         { animation: skel-hdr 18s ease-in-out infinite; }
+      .skel-skill-frontend { animation: skel-sf 18s ease-in-out infinite; }
+      .skel-skill-backend  { animation: skel-sb 18s ease-in-out infinite; }
+      .skel-skill-database { animation: skel-sd 18s ease-in-out infinite; }
+      .skel-skill-deploy   { animation: skel-sp 18s ease-in-out infinite; }
+      .skel-card-repo      { animation: skel-c1 18s ease-in-out infinite; }
+      .skel-card-support   { animation: skel-c2 18s ease-in-out infinite; }
+      .skel-card-medilink  { animation: skel-c3 18s ease-in-out infinite; }
+      .skel-card-veratrace { animation: skel-c4 18s ease-in-out infinite; }
+
+      @keyframes skel-hdr {
+        0%, 13%   { opacity: 1; }
+        16%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-sf {
+        0%, 26%   { opacity: 1; }
+        29%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-sb {
+        0%, 28%   { opacity: 1; }
+        31%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-sd {
+        0%, 32%   { opacity: 1; }
+        35%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-sp {
+        0%, 36%   { opacity: 1; }
+        39%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-c1 {
+        0%, 41%   { opacity: 1; }
+        44%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-c2 {
+        0%, 46%   { opacity: 1; }
+        49%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-c3 {
+        0%, 51%   { opacity: 1; }
+        54%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+      @keyframes skel-c4 {
+        0%, 56%   { opacity: 1; }
+        59%, 92%  { opacity: 0; }
+        96%, 100% { opacity: 1; }
+      }
+
+      /* Dragged blocks — move in EXACT lockstep with their owning cursor */
+      .blk-header         { animation: drag-header 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-skill-frontend { animation: drag-sf 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-skill-backend  { animation: drag-sb 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-skill-database { animation: drag-sd 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-skill-deploy   { animation: drag-sp 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-card-repo      { animation: drag-c1 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-card-support   { animation: drag-c2 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-card-medilink  { animation: drag-c3 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .blk-card-veratrace { animation: drag-c4 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+      /* Header dragged by Frontend: (-34, -20) to (0, 0) from 5% to 15% */
+      @keyframes drag-header {
+        0%, 4.5%   { opacity: 0; transform: translate(-34px, -20px); }
+        6%         { opacity: 1; transform: translate(-34px, -20px); }
+        15%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* Frontend strip dragged by Frontend: (-32, 14) to (0, 0) from 19% to 28% */
+      @keyframes drag-sf {
+        0%, 18.5%  { opacity: 0; transform: translate(-32px, 14px); }
+        20%        { opacity: 1; transform: translate(-32px, 14px); }
+        28%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* Backend strip dragged by Backend: (36, -16) to (0, 0) from 21% to 30% */
+      @keyframes drag-sb {
+        0%, 20.5%  { opacity: 0; transform: translate(36px, -16px); }
+        22%        { opacity: 1; transform: translate(36px, -16px); }
+        30%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* Database strip dragged by Database: (-38, 18) to (0, 0) from 25% to 34% */
+      @keyframes drag-sd {
+        0%, 24.5%  { opacity: 0; transform: translate(-38px, 18px); }
+        26%        { opacity: 1; transform: translate(-38px, 18px); }
+        34%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* Deploy strip dragged by Deploy: (34, 18) to (0, 0) from 29% to 38% */
+      @keyframes drag-sp {
+        0%, 28.5%  { opacity: 0; transform: translate(34px, 18px); }
+        30%        { opacity: 1; transform: translate(34px, 18px); }
+        38%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* REPO IQ dragged by Frontend: (-34, 24) to (0, 0) from 33% to 43% */
+      @keyframes drag-c1 {
+        0%, 32.5%  { opacity: 0; transform: translate(-34px, 24px); }
+        34%        { opacity: 1; transform: translate(-34px, 24px); }
+        43%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* Support Intelligence dragged by Backend: (36, 24) to (0, 0) from 38% to 48% */
+      @keyframes drag-c2 {
+        0%, 37.5%  { opacity: 0; transform: translate(36px, 24px); }
+        39%        { opacity: 1; transform: translate(36px, 24px); }
+        48%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* MediLink AI dragged by Database: (-34, 26) to (0, 0) from 43% to 53% */
+      @keyframes drag-c3 {
+        0%, 42.5%  { opacity: 0; transform: translate(-34px, 26px); }
+        44%        { opacity: 1; transform: translate(-34px, 26px); }
+        53%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+      /* VeraTrace dragged by Deploy: (34, 24) to (0, 0) from 48% to 58% */
+      @keyframes drag-c4 {
+        0%, 47.5%  { opacity: 0; transform: translate(34px, 24px); }
+        49%        { opacity: 1; transform: translate(34px, 24px); }
+        58%, 91.5% { opacity: 1; transform: translate(0px, 0px); }
+        96%, 100%  { opacity: 0; transform: translate(0px, 0px); }
+      }
+
+      /* Snap flash borders when each block drops into place */
+      .snap-hdr { animation: snap-15 18s ease-out infinite; }
+      .snap-sf  { animation: snap-28 18s ease-out infinite; }
+      .snap-sb  { animation: snap-30 18s ease-out infinite; }
+      .snap-sd  { animation: snap-34 18s ease-out infinite; }
+      .snap-sp  { animation: snap-38 18s ease-out infinite; }
+      .snap-c1  { animation: snap-43 18s ease-out infinite; }
+      .snap-c2  { animation: snap-48 18s ease-out infinite; }
+      .snap-c3  { animation: snap-53 18s ease-out infinite; }
+      .snap-c4  { animation: snap-58 18s ease-out infinite; }
+
+      @keyframes snap-15 { 0%, 14.5% { opacity: 0; } 15.5% { opacity: 0.95; } 19%, 100% { opacity: 0; } }
+      @keyframes snap-28 { 0%, 27.5% { opacity: 0; } 28.5% { opacity: 0.95; } 32%, 100% { opacity: 0; } }
+      @keyframes snap-30 { 0%, 29.5% { opacity: 0; } 30.5% { opacity: 0.95; } 34%, 100% { opacity: 0; } }
+      @keyframes snap-34 { 0%, 33.5% { opacity: 0; } 34.5% { opacity: 0.95; } 38%, 100% { opacity: 0; } }
+      @keyframes snap-38 { 0%, 37.5% { opacity: 0; } 38.5% { opacity: 0.95; } 42%, 100% { opacity: 0; } }
+      @keyframes snap-43 { 0%, 42.5% { opacity: 0; } 43.5% { opacity: 0.95; } 47%, 100% { opacity: 0; } }
+      @keyframes snap-48 { 0%, 47.5% { opacity: 0; } 48.5% { opacity: 0.95; } 52%, 100% { opacity: 0; } }
+      @keyframes snap-53 { 0%, 52.5% { opacity: 0; } 53.5% { opacity: 0.95; } 57%, 100% { opacity: 0; } }
+      @keyframes snap-58 { 0%, 57.5% { opacity: 0; } 58.5% { opacity: 0.95; } 62%, 100% { opacity: 0; } }
+
+      /* Corner selection handles on Header snap in with header */
+      .header-ticks { animation: ticks-in 18s ease-out infinite; }
+      @keyframes ticks-in {
+        0%, 14%    { opacity: 0; }
+        16%, 91.5% { opacity: 1; }
+        95.5%, 100%{ opacity: 0; }
+      }
+
+      /* Named Cursor Paths (matched pixel-for-pixel to their dragged blocks) */
+      .cursor-frontend { animation: path-frontend 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .cursor-backend  { animation: path-backend  18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .cursor-database { animation: path-database 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .cursor-deploy   { animation: path-deploy   18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+      /* Frontend: enters to drags Header (5%to15%) to drags FRONTEND (19%to28%) to drags REPO IQ (33%to43%) to rests at (520,100) */
+      @keyframes path-frontend {
+        0%         { opacity: 0; transform: translate(620px, -24px); }
+        4%         { opacity: 1; transform: translate(546px, 72px); }
+        6%         { opacity: 1; transform: translate(546px, 72px); }
+        15%        { opacity: 1; transform: translate(580px, 92px); }
+        17%        { opacity: 1; transform: translate(580px, 92px); }
+        18.5%      { opacity: 1; transform: translate(206px, 248px); }
+        20%        { opacity: 1; transform: translate(206px, 248px); }
+        28%        { opacity: 1; transform: translate(238px, 234px); }
+        30%        { opacity: 1; transform: translate(238px, 234px); }
+        32.5%      { opacity: 1; transform: translate(190px, 436px); }
+        34%        { opacity: 1; transform: translate(190px, 436px); }
+        43%        { opacity: 1; transform: translate(224px, 412px); }
+        46%        { opacity: 1; transform: translate(224px, 412px); }
+        56%, 91.5% { opacity: 1; transform: translate(520px, 100px); }
+        96%, 100%  { opacity: 0; transform: translate(520px, 100px); }
+      }
+
+      /* Backend: enters to drags BACKEND (21%to30%) to drags Support Intelligence (38%to48%) to rests at (546,198) */
+      @keyframes path-backend {
+        0%, 14%    { opacity: 0; transform: translate(690px, 150px); }
+        19.5%      { opacity: 1; transform: translate(492px, 218px); }
+        22%        { opacity: 1; transform: translate(492px, 218px); }
+        30%        { opacity: 1; transform: translate(456px, 234px); }
+        33%        { opacity: 1; transform: translate(456px, 234px); }
+        37.5%      { opacity: 1; transform: translate(546px, 436px); }
+        39%        { opacity: 1; transform: translate(546px, 436px); }
+        48%        { opacity: 1; transform: translate(510px, 412px); }
+        51%        { opacity: 1; transform: translate(510px, 412px); }
+        58%, 91.5% { opacity: 1; transform: translate(546px, 198px); }
+        96%, 100%  { opacity: 0; transform: translate(546px, 198px); }
+      }
+
+      /* Database: enters to drags DATABASE (25%to34%) to drags MediLink AI (43%to53%) to rests at (216,272) */
+      @keyframes path-database {
+        0%, 18%    { opacity: 0; transform: translate(-30px, 340px); }
+        23.5%      { opacity: 1; transform: translate(178px, 326px); }
+        26%        { opacity: 1; transform: translate(178px, 326px); }
+        34%        { opacity: 1; transform: translate(216px, 308px); }
+        38%        { opacity: 1; transform: translate(216px, 308px); }
+        42.5%      { opacity: 1; transform: translate(182px, 536px); }
+        44%        { opacity: 1; transform: translate(182px, 536px); }
+        53%        { opacity: 1; transform: translate(216px, 510px); }
+        56%        { opacity: 1; transform: translate(216px, 510px); }
+        60%, 91.5% { opacity: 1; transform: translate(216px, 272px); }
+        96%, 100%  { opacity: 0; transform: translate(216px, 272px); }
+      }
+
+      /* Deploy: enters to drags DEPLOY (29%to38%) to drags VeraTrace (48%to58%) to rests at (394,581) */
+      @keyframes path-deploy {
+        0%, 22%    { opacity: 0; transform: translate(690px, 360px); }
+        27.5%      { opacity: 1; transform: translate(554px, 326px); }
+        30%        { opacity: 1; transform: translate(554px, 326px); }
+        38%        { opacity: 1; transform: translate(520px, 308px); }
+        43%        { opacity: 1; transform: translate(520px, 308px); }
+        47.5%      { opacity: 1; transform: translate(596px, 534px); }
+        49%        { opacity: 1; transform: translate(596px, 534px); }
+        58%        { opacity: 1; transform: translate(562px, 510px); }
+        59.5%      { opacity: 1; transform: translate(562px, 510px); }
+        63%, 91.5% { opacity: 1; transform: translate(394px, 581px); }
+        96%, 100%  { opacity: 0; transform: translate(394px, 581px); }
+      }
+
+      /* Status Pill flip: BUILDING to BUILT · 4/4 */
+      .status-building { animation: st-building 18s ease-in-out infinite; }
+      .status-built    { animation: st-built    18s ease-in-out infinite; }
+      @keyframes st-building {
+        0%, 57%   { opacity: 1; }
+        59%, 92%  { opacity: 0; }
+        95%, 100% { opacity: 1; }
+      }
+      @keyframes st-built {
+        0%, 57%   { opacity: 0; }
+        59%, 92%  { opacity: 1; }
+        95%, 100% { opacity: 0; }
+      }
+
+      /* Subtle pulse on status dots */
+      .dot-pulse { animation: dot-blink 1.2s ease-in-out infinite; }
+      @keyframes dot-blink {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.4; }
+      }
+
+      /* Bottom build progress bar steps up as each block snaps into place */
+      .progress-fill { animation: bar-fill 18s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      @keyframes bar-fill {
+        0%, 4%     { opacity: 1; transform: scaleX(0.03); }
+        15%        { opacity: 1; transform: scaleX(0.18); }
+        28%        { opacity: 1; transform: scaleX(0.30); }
+        34%        { opacity: 1; transform: scaleX(0.42); }
+        38%        { opacity: 1; transform: scaleX(0.52); }
+        43%        { opacity: 1; transform: scaleX(0.64); }
+        48%        { opacity: 1; transform: scaleX(0.76); }
+        53%        { opacity: 1; transform: scaleX(0.88); }
+        58%, 91.5% { opacity: 1; transform: scaleX(1); }
+        95.5%      { opacity: 0; transform: scaleX(1); }
+        96.5%, 100%{ opacity: 0; transform: scaleX(0.03); }
+      }
+
+      /* Reduced motion: show the completed static frame with zero animation */
+      @media (prefers-reduced-motion: reduce) {
+        .skel-layer,
+        .skel-shimmer,
+        .status-building,
+        .status-built,
+        .dot-pulse,
+        .progress-fill,
+        .snap-ring,
+        .header-ticks,
+        .blk-header,
+        .blk-skill-frontend,
+        .blk-skill-backend,
+        .blk-skill-database,
+        .blk-skill-deploy,
+        .blk-card-repo,
+        .blk-card-support,
+        .blk-card-medilink,
+        .blk-card-veratrace,
+        .cursor-frontend,
+        .cursor-backend,
+        .cursor-database,
+        .cursor-deploy {
+          animation: none !important;
+        }
+        .skel-layer,
+        .status-building,
+        .snap-ring {
+          opacity: 0 !important;
+        }
+        .status-built,
+        .dot-pulse,
+        .header-ticks,
+        .blk-header,
+        .blk-skill-frontend,
+        .blk-skill-backend,
+        .blk-skill-database,
+        .blk-skill-deploy,
+        .blk-card-repo,
+        .blk-card-support,
+        .blk-card-medilink,
+        .blk-card-veratrace {
+          opacity: 1 !important;
+          transform: translate(0px, 0px) !important;
+        }
+        .progress-fill {
+          opacity: 1 !important;
+          transform: scaleX(1) !important;
+        }
+        .cursor-frontend { opacity: 1 !important; transform: translate(520px, 100px) !important; }
+        .cursor-backend  { opacity: 1 !important; transform: translate(546px, 198px) !important; }
+        .cursor-database { opacity: 1 !important; transform: translate(216px, 272px) !important; }
+        .cursor-deploy   { opacity: 1 !important; transform: translate(394px, 581px) !important; }
+      }
+    </style>
+
+    <!-- Subtle engineering dot grid background -->
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" class="grid-dot" opacity="0.65"/>
+    </pattern>
+
+    <!-- Soft drop shadow for cursors -->
+    <filter id="cursor-shadow" x="-30%" y="-30%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.7"/>
+    </filter>
+
+    <!-- Keep dragged blocks and entering cursors cleanly clipped inside the rounded frame -->
+    <clipPath id="stage-clip">
+      <rect x="1.5" y="1.5" width="677" height="637" rx="15"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Obsidian Stage -->
+  <rect x="0.75" y="0.75" width="678.5" height="638.5" rx="16" class="bg-canvas" stroke="#27272a" stroke-width="1.5"/>
+  <g clip-path="url(#stage-clip)">
+  <rect x="1.5" y="1.5" width="677" height="637" rx="15" fill="url(#dots)" opacity="0.65"/>
+
+  <!-- Subtle top red hairline accent -->
+  <rect x="28" y="0.75" width="128" height="2.5" rx="1.25" fill="#ff3b2f"/>
+
+  <!-- Top Chrome / Window Bar -->
+  <g id="layer-chrome">
+    <circle cx="34" cy="30" r="5" fill="#27272a"/>
+    <circle cx="51" cy="30" r="5" fill="#27272a"/>
+    <circle cx="68" cy="30" r="5" fill="#ff3b2f"/>
+    <text x="86" y="34.5" class="font-mono txt-muted" font-size="13.5" font-weight="500">fatimasafwa30 / README.md</text>
+
+    <!-- Status pill: BUILDING (active during drag sequence) -->
+    <g class="status-building">
+      <rect x="506" y="17" width="150" height="26" rx="13" fill="#18181b" stroke="#3f3f46" stroke-width="1.25"/>
+      <circle cx="524" cy="30" r="4.5" fill="#ff3b2f" class="dot-pulse"/>
+      <text x="589" y="34.5" text-anchor="middle" class="font-mono txt-muted" font-size="12.5" font-weight="700" letter-spacing="0.4">BUILDING...</text>
+    </g>
+
+    <!-- Status pill: BUILT · 4/4 (holds when finished & in reduced motion) -->
+    <g id="status-built" class="status-built">
+      <rect x="506" y="17" width="150" height="26" rx="13" fill="#1f1212" stroke="#ff3b2f" stroke-width="1.25"/>
+      <circle cx="524" cy="30" r="4.5" fill="#ff3b2f"/>
+      <text x="589" y="34.5" text-anchor="middle" class="font-mono txt-secondary" font-size="12.5" font-weight="700" letter-spacing="0.4">BUILT · 4/4</text>
+    </g>
+    <line x1="24" y1="54" x2="656" y2="54" stroke="#27272a" stroke-width="1"/>
+  </g>
+
+  <!-- Static Section Labels -->
+  <text x="26" y="204" class="font-mono txt-dim" font-size="12" font-weight="700" letter-spacing="1.2">STACK</text>
+  <text x="26" y="374" class="font-mono txt-dim" font-size="12" font-weight="700" letter-spacing="1.2">FEATURED BUILDS</text>
+
+  <!-- =====================================================================
+       GREY SKELETON PLACEHOLDERS (sit in exact slots until dragged cards land)
+       ===================================================================== -->
+  <g id="layer-skeletons">
+    <!-- Header skeleton -->
+    <g class="skel-layer skel-header">
+      <rect x="24" y="68" width="632" height="110" rx="12" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="44" y="88" width="236" height="28" rx="6" class="skel-bar-hi"/>
+        <rect x="44" y="127" width="290" height="14" rx="5" class="skel-bar"/>
+        <rect x="44" y="151" width="248" height="12" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+
+    <!-- Stack skeletons -->
+    <g class="skel-layer skel-skill-frontend">
+      <rect x="24" y="216" width="308" height="62" rx="10" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="40" y="231" width="84" height="10" rx="4" class="skel-bar-hi"/>
+        <rect x="40" y="250" width="212" height="12" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-skill-backend">
+      <rect x="348" y="216" width="308" height="62" rx="10" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="364" y="231" width="96" height="10" rx="4" class="skel-bar-hi"/>
+        <rect x="364" y="250" width="218" height="12" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-skill-database">
+      <rect x="24" y="290" width="308" height="62" rx="10" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="40" y="305" width="84" height="10" rx="4" class="skel-bar-hi"/>
+        <rect x="40" y="324" width="224" height="12" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-skill-deploy">
+      <rect x="348" y="290" width="308" height="62" rx="10" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="364" y="305" width="98" height="10" rx="4" class="skel-bar-hi"/>
+        <rect x="364" y="324" width="214" height="12" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+
+    <!-- Project Card skeletons -->
+    <g class="skel-layer skel-card-repo">
+      <rect x="24" y="386" width="308" height="86" rx="11" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="42" y="401" width="110" height="16" rx="5" class="skel-bar-hi"/>
+        <rect x="268" y="404" width="46" height="11" rx="4" class="skel-bar"/>
+        <rect x="42" y="427" width="234" height="11" rx="4" class="skel-bar"/>
+        <rect x="42" y="447" width="178" height="10" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-card-support">
+      <rect x="348" y="386" width="308" height="86" rx="11" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="366" y="401" width="172" height="16" rx="5" class="skel-bar-hi"/>
+        <rect x="592" y="404" width="46" height="11" rx="4" class="skel-bar"/>
+        <rect x="366" y="427" width="210" height="11" rx="4" class="skel-bar"/>
+        <rect x="366" y="447" width="184" height="10" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-card-medilink">
+      <rect x="24" y="484" width="308" height="86" rx="11" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="42" y="499" width="128" height="16" rx="5" class="skel-bar-hi"/>
+        <rect x="268" y="502" width="46" height="11" rx="4" class="skel-bar"/>
+        <rect x="42" y="525" width="222" height="11" rx="4" class="skel-bar"/>
+        <rect x="42" y="545" width="188" height="10" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+    <g class="skel-layer skel-card-veratrace">
+      <rect x="348" y="484" width="308" height="86" rx="11" class="skel-shell"/>
+      <g class="skel-shimmer">
+        <rect x="366" y="499" width="106" height="16" rx="5" class="skel-bar-hi"/>
+        <rect x="480" y="501" width="68" height="13" rx="6" class="skel-bar"/>
+        <rect x="592" y="502" width="46" height="11" rx="4" class="skel-bar"/>
+        <rect x="366" y="525" width="166" height="11" rx="4" class="skel-bar"/>
+        <rect x="366" y="545" width="182" height="10" rx="4" class="skel-bar"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Header Section (dragged into place by Frontend cursor) -->
+  <g id="layer-header" class="blk-header">
+    <rect x="24" y="68" width="632" height="110" rx="12" class="card-shell"/>
+    <text x="44" y="114" class="font-sans txt-primary" font-size="40" font-weight="800" letter-spacing="-0.8">Fatima Safwa</text>
+    <text x="44" y="141" class="font-mono" font-size="15">
+      <tspan class="txt-soft-red" font-weight="600">Full-Stack &amp; Applied AI</tspan>
+      <tspan class="txt-dim"> · </tspan>
+      <tspan class="txt-muted">@fatimasafwa30</tspan>
+    </text>
+    <text x="44" y="164" class="font-sans txt-muted" font-size="14">B.E. CS (AI &amp; ML), AITM Bangalore · 2024–2028</text>
+  </g>
+
+  <!-- Builder selection corner ticks on Header -->
+  <g class="header-ticks">
+    <rect x="21" y="65" width="6" height="6" rx="1" fill="#ff3b2f"/>
+    <rect x="653" y="65" width="6" height="6" rx="1" fill="#ff3b2f"/>
+    <rect x="21" y="175" width="6" height="6" rx="1" fill="#ff3b2f"/>
+    <rect x="653" y="175" width="6" height="6" rx="1" fill="#ff3b2f"/>
+  </g>
+
+  <!-- Skills Grid Section (each strip dragged by its matching cursor) -->
+  <g id="layer-skills">
+    <!-- Row 1: Frontend -->
+    <g id="skill-frontend" class="blk-skill-frontend">
+      <rect x="24" y="216" width="308" height="62" rx="10" class="card-shell"/>
+      <circle cx="40" cy="235" r="4" fill="#ff3b2f"/>
+      <text x="51" y="239" class="font-mono txt-soft-red" font-size="12" font-weight="700" letter-spacing="0.8">FRONTEND</text>
+      <text x="40" y="262" class="font-sans txt-secondary" font-size="15" font-weight="600">React · Next.js · Vite · Tailwind</text>
+    </g>
+
+    <!-- Row 1: Backend -->
+    <g id="skill-backend" class="blk-skill-backend">
+      <rect x="348" y="216" width="308" height="62" rx="10" class="card-shell"/>
+      <circle cx="364" cy="235" r="4" fill="#e4e4e7"/>
+      <text x="375" y="239" class="font-mono txt-secondary" font-size="12" font-weight="700" letter-spacing="0.8">BACKEND &amp; AI</text>
+      <text x="364" y="262" class="font-sans txt-secondary" font-size="15" font-weight="600">Node · Express · Python · Sklearn</text>
+    </g>
+
+    <!-- Row 2: Database -->
+    <g id="skill-database" class="blk-skill-database">
+      <rect x="24" y="290" width="308" height="62" rx="10" class="card-shell"/>
+      <circle cx="40" cy="309" r="4" fill="#a1a1aa"/>
+      <text x="51" y="313" class="font-mono txt-muted" font-size="12" font-weight="700" letter-spacing="0.8">DATABASE</text>
+      <text x="40" y="336" class="font-sans txt-secondary" font-size="15" font-weight="600">PostgreSQL · MongoDB · Supabase</text>
+    </g>
+
+    <!-- Row 2: Deploy -->
+    <g id="skill-deploy" class="blk-skill-deploy">
+      <rect x="348" y="290" width="308" height="62" rx="10" class="card-shell"/>
+      <circle cx="364" cy="309" r="4" fill="#f87171"/>
+      <text x="375" y="313" class="font-mono txt-soft-red" font-size="12" font-weight="700" letter-spacing="0.8">DEPLOY &amp; OPS</text>
+      <text x="364" y="336" class="font-sans txt-secondary" font-size="15" font-weight="600">Vercel · Render · GitHub Actions</text>
+    </g>
+  </g>
+
+  <!-- Featured Project Cards (each card dragged by its matching cursor) -->
+  <g id="layer-cards">
+    <!-- Card 1: REPO IQ (Frontend) -->
+    <g id="card-repo-iq" class="blk-card-repo">
+      <rect x="24" y="386" width="308" height="86" rx="11" class="card-inner"/>
+      <rect x="24" y="386" width="4.5" height="86" rx="2.25" fill="#ff3b2f"/>
+      <text x="42" y="415" class="font-sans txt-primary" font-size="19.5" font-weight="700">REPO IQ</text>
+      <text x="316" y="414" text-anchor="end" class="font-mono txt-soft-red" font-size="12" font-weight="700">LIVE ↗</text>
+      <text x="42" y="438" class="font-sans txt-muted" font-size="14">Code-grounded repo audit &amp; graphs</text>
+      <text x="42" y="459" class="font-mono txt-dim" font-size="12.5">React · Express · Octokit · Groq</text>
+    </g>
+
+    <!-- Card 2: Support Intelligence Agent (Backend) -->
+    <g id="card-support-agent" class="blk-card-support">
+      <rect x="348" y="386" width="308" height="86" rx="11" class="card-inner"/>
+      <rect x="348" y="386" width="4.5" height="86" rx="2.25" fill="#e4e4e7"/>
+      <text x="366" y="415" class="font-sans txt-primary" font-size="19" font-weight="700">Support Intelligence</text>
+      <text x="640" y="414" text-anchor="end" class="font-mono txt-secondary" font-size="12" font-weight="700">LIVE ↗</text>
+      <text x="366" y="438" class="font-sans txt-muted" font-size="14">Intent routing &amp; reply agent</text>
+      <text x="366" y="459" class="font-mono txt-dim" font-size="12.5">Python · TF-IDF · Scikit-learn</text>
+    </g>
+
+    <!-- Card 3: MediLink AI (Database) -->
+    <g id="card-medilink" class="blk-card-medilink">
+      <rect x="24" y="484" width="308" height="86" rx="11" class="card-inner"/>
+      <rect x="24" y="484" width="4.5" height="86" rx="2.25" fill="#a1a1aa"/>
+      <text x="42" y="513" class="font-sans txt-primary" font-size="19.5" font-weight="700">MediLink AI</text>
+      <text x="316" y="512" text-anchor="end" class="font-mono txt-muted" font-size="12" font-weight="700">LIVE ↗</text>
+      <text x="42" y="536" class="font-sans txt-muted" font-size="14">Medicine scan &amp; health twin app</text>
+      <text x="42" y="557" class="font-mono txt-dim" font-size="12.5">React · Supabase · Gemini · FDA</text>
+    </g>
+
+    <!-- Card 4: VeraTrace (Deploy) -->
+    <g id="card-veratrace" class="blk-card-veratrace">
+      <rect x="348" y="484" width="308" height="86" rx="11" class="card-inner"/>
+      <rect x="348" y="484" width="4.5" height="86" rx="2.25" fill="#f87171"/>
+      <text x="366" y="513" class="font-sans txt-primary" font-size="19.5" font-weight="700">VeraTrace</text>
+      <rect x="466" y="497" width="84" height="21" rx="10.5" fill="#1f1212" stroke="#7f231e" stroke-width="1"/>
+      <text x="508" y="511.5" text-anchor="middle" class="font-mono txt-soft-red" font-size="11" font-weight="700">TEAM OF 3</text>
+      <text x="640" y="512" text-anchor="end" class="font-mono txt-soft-red" font-size="12" font-weight="700">LIVE ↗</text>
+      <text x="366" y="536" class="font-sans txt-secondary" font-size="14" font-weight="600">My role: UI Developer</text>
+      <text x="366" y="557" class="font-mono txt-dim" font-size="12.5">React · Vite · Tailwind · Radix</text>
+    </g>
+  </g>
+
+  <!-- Crisp Drop-Snap Highlight Borders -->
+  <g id="layer-snaps" pointer-events="none">
+    <rect x="24" y="68" width="632" height="110" rx="12" stroke="#ff3b2f" class="snap-ring snap-hdr"/>
+    <rect x="24" y="216" width="308" height="62" rx="10" stroke="#ff3b2f" class="snap-ring snap-sf"/>
+    <rect x="348" y="216" width="308" height="62" rx="10" stroke="#fafafa" class="snap-ring snap-sb"/>
+    <rect x="24" y="290" width="308" height="62" rx="10" stroke="#a1a1aa" class="snap-ring snap-sd"/>
+    <rect x="348" y="290" width="308" height="62" rx="10" stroke="#f87171" class="snap-ring snap-sp"/>
+    <rect x="24" y="386" width="308" height="86" rx="11" stroke="#ff3b2f" class="snap-ring snap-c1"/>
+    <rect x="348" y="386" width="308" height="86" rx="11" stroke="#fafafa" class="snap-ring snap-c2"/>
+    <rect x="24" y="484" width="308" height="86" rx="11" stroke="#a1a1aa" class="snap-ring snap-c3"/>
+    <rect x="348" y="484" width="308" height="86" rx="11" stroke="#f87171" class="snap-ring snap-c4"/>
+  </g>
+
+  <!-- Bottom Build Strip -->
+  <g id="layer-footer">
+    <line x1="24" y1="586" x2="656" y2="586" stroke="#27272a" stroke-width="1"/>
+    <text x="26" y="616" class="font-mono txt-dim" font-size="12.5">no js · no external fonts · reduced-motion</text>
+    <rect x="502" y="608" width="154" height="7" rx="3.5" fill="#27272a"/>
+    <rect x="502" y="608" width="154" height="7" rx="3.5" fill="#ff3b2f" class="progress-fill"/>
+  </g>
+
+  <!-- Four Named Builder Cursors (NO SVG transform attribute — controlled purely via CSS) -->
+  <g id="layer-cursors">
+    <g id="cursor-frontend" class="cursor-frontend" filter="url(#cursor-shadow)">
+      <path d="M0 0 L0 21 L5.5 16 L9.5 24 L13 22.3 L9 14.3 L16 14.3 Z" fill="#ff3b2f" stroke="#09090b" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="14" y="18" width="94" height="27" rx="13.5" fill="#ff3b2f" stroke="#09090b" stroke-width="1.5"/>
+      <text x="61" y="36" text-anchor="middle" class="font-sans" fill="#09090b" font-size="13.5" font-weight="800">Frontend</text>
+    </g>
+
+    <g id="cursor-backend" class="cursor-backend" filter="url(#cursor-shadow)">
+      <path d="M0 0 L0 21 L5.5 16 L9.5 24 L13 22.3 L9 14.3 L16 14.3 Z" fill="#fafafa" stroke="#09090b" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="14" y="18" width="88" height="26" rx="13" fill="#fafafa" stroke="#09090b" stroke-width="1.5"/>
+      <text x="58" y="35.5" text-anchor="middle" class="font-sans" fill="#09090b" font-size="13.5" font-weight="800">Backend</text>
+    </g>
+
+    <g id="cursor-database" class="cursor-database" filter="url(#cursor-shadow)">
+      <path d="M0 0 L0 21 L5.5 16 L9.5 24 L13 22.3 L9 14.3 L16 14.3 Z" fill="#a1a1aa" stroke="#09090b" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="14" y="18" width="94" height="26" rx="13" fill="#a1a1aa" stroke="#09090b" stroke-width="1.5"/>
+      <text x="61" y="35.5" text-anchor="middle" class="font-sans" fill="#09090b" font-size="13.5" font-weight="800">Database</text>
+    </g>
+
+    <g id="cursor-deploy" class="cursor-deploy" filter="url(#cursor-shadow)">
+      <path d="M0 0 L0 21 L5.5 16 L9.5 24 L13 22.3 L9 14.3 L16 14.3 Z" fill="#f87171" stroke="#09090b" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="14" y="18" width="78" height="26" rx="13" fill="#f87171" stroke="#09090b" stroke-width="1.5"/>
+      <text x="53" y="35.5" text-anchor="middle" class="font-sans" fill="#09090b" font-size="13.5" font-weight="800">Deploy</text>
+    </g>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+name: Update Contributors Wall
+
+on:
+  issues:
+    types: [opened]
+
+# Minimum required permissions: edit README/guestbook.json, comment & close issue
+permissions:
+  contents: write
+  issues: write
+
+# Prevent push races if two visitors ship their name at the same time
+concurrency:
+  group: guestbook-wall
+  cancel-in-progress: false
+
+jobs:
+  ship-name:
+    # Defense-in-depth: skip bots early; script also validates user, prefix, and username regex
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Untrusted issue fields are NEVER interpolated into shell commands.
+      # The script reads GITHUB_EVENT_PATH JSON directly and uses only validated issue.user.login.
+      - name: Update contributors wall, thank visitor, and close issue
+        id: guestbook
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: node .github/scripts/update_guestbook.mjs
+
+      - name: Commit updated README
+        if: steps.guestbook.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md .github/guestbook.json
+          git diff --cached --quiet || git commit -m "chore: update contributors wall [skip ci]"
+          git push
