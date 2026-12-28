@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="100%" role="img" aria-labelledby="ts-title ts-desc">
+  <title id="ts-title">Tech Stack — Fatima Safwa</title>
+  <desc id="ts-desc">Verified technologies used across Fatima Safwa's repositories: Python, TypeScript, JavaScript, HTML &amp; CSS, React, Next.js, Vite, Tailwind CSS, Node.js, Express, Scikit-learn, JWT, PostgreSQL, MongoDB, Supabase, Mongoose, Vercel, Render, Git, and GitHub Actions.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      .bg-canvas { fill: #09090b; }
+      .tile { fill: #18181b; stroke: #27272a; stroke-width: 1.25; }
+      .txt-primary { fill: #fafafa; }
+      .txt-secondary { fill: #e4e4e7; }
+      .txt-muted { fill: #a1a1aa; }
+      .txt-dim { fill: #71717a; }
+      .grid-dot { fill: #27272a; }
+      .dot-pulse { animation: ts-blink 2.2s ease-in-out infinite; }
+      @keyframes ts-blink {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.4; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot-pulse { animation: none !important; opacity: 1 !important; }
+      }
+    </style>
+
+    <pattern id="ts-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" class="grid-dot" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer Obsidian Stage -->
+  <rect x="0.75" y="0.75" width="678.5" height="438.5" rx="16" class="bg-canvas" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="1.5" y="1.5" width="677" height="437" rx="15" fill="url(#ts-dots)" opacity="0.6"/>
+  <rect x="28" y="0.75" width="128" height="2.5" rx="1.25" fill="#ff3b2f"/>
+
+  <!-- Top Header -->
+  <circle cx="34" cy="30" r="4.5" fill="#27272a"/>
+  <circle cx="50" cy="30" r="4.5" fill="#27272a"/>
+  <circle cx="66" cy="30" r="4.5" fill="#ff3b2f" class="dot-pulse"/>
+  <text x="82" y="34.5" class="font-mono txt-primary" font-size="13.5" font-weight="700" letter-spacing="0.5">TECH STACK</text>
+  <text x="656" y="34.5" text-anchor="end" class="font-mono txt-dim" font-size="12">20 verified tools · inline SVG</text>
+  <line x1="24" y1="52" x2="656" y2="52" stroke="#27272a" stroke-width="1"/>
+
+  <g>
+    <circle cx="29" cy="73" r="3.5" fill="#fafafa"/>
+    <text x="39" y="76" class="font-mono txt-muted" font-size="11.5" font-weight="700" letter-spacing="0.9">LANGUAGES</text>
+    <g>
+      <rect x="24" y="86" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(37, 95)">
+        <path d="M12 3c-2.5 0-4 1-4 3v2h5v1H7c-2 0-3.5 1.3-3.5 3.5S5 16 7 16h1.5v-2.2C8.5 12 9.8 11 11.8 11H15c1.5 0 2.5-1 2.5-2.5V6c0-2-1.5-3-5.5-3zm-1.5 1.8a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z" fill="#e4e4e7"/><path d="M12 21c2.5 0 4-1 4-3v-2h-5v-1h6c2 0 3.5-1.3 3.5-3.5S19 8 17 8h-1.5v2.2c0 1.8-1.3 2.8-3.3 2.8H9c-1.5 0-2.5 1-2.5 2.5V18c0 2 1.5 3 5.5 3zm1.5-1.8a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z" fill="#a1a1aa"/>
+      </g>
+      <text x="68" y="112" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Python</text>
+    </g>
+    <g>
+      <rect x="185" y="86" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(198, 95)">
+        <rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="#e4e4e7" stroke-width="1.8"/><text x="12" y="16" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9.5" font-weight="800" fill="#fafafa">TS</text>
+      </g>
+      <text x="229" y="112" class="font-sans txt-secondary" font-size="13.5" font-weight="600">TypeScript</text>
+    </g>
+    <g>
+      <rect x="346" y="86" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(359, 95)">
+        <rect x="3" y="3" width="18" height="18" rx="3.5" fill="#e4e4e7"/><text x="12.5" y="16.5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9.5" font-weight="900" fill="#09090b">JS</text>
+      </g>
+      <text x="390" y="112" class="font-sans txt-secondary" font-size="13.5" font-weight="600">JavaScript</text>
+    </g>
+    <g>
+      <rect x="507" y="86" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(520, 95)">
+        <path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.2 6l-2.4 12" fill="none" stroke="#ff3b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="551" y="112" class="font-sans txt-secondary" font-size="13.5" font-weight="600">HTML &amp; CSS</text>
+    </g>
+  </g>
+
+  <g>
+    <circle cx="29" cy="145" r="3.5" fill="#ff3b2f"/>
+    <text x="39" y="148" class="font-mono txt-muted" font-size="11.5" font-weight="700" letter-spacing="0.9">FRONTEND</text>
+    <g>
+      <rect x="24" y="158" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(37, 167)">
+        <circle cx="12" cy="12" r="2.2" fill="#ff3b2f"/><g fill="none" stroke="#e4e4e7" stroke-width="1.4"><ellipse cx="12" cy="12" rx="9" ry="3.7"/><ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(120 12 12)"/></g>
+      </g>
+      <text x="68" y="184" class="font-sans txt-secondary" font-size="13.5" font-weight="600">React</text>
+    </g>
+    <g>
+      <rect x="185" y="158" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(198, 167)">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#fafafa" stroke-width="1.7"/><path d="M9 16V8l7.2 9.5M15 8v4.8" fill="none" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="229" y="184" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Next.js</text>
+    </g>
+    <g>
+      <rect x="346" y="158" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(359, 167)">
+        <path d="M3.5 5.5 12 20.5l8.5-15-8.5 2.4-8.5-2.4Z" fill="none" stroke="#e4e4e7" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 7.5 9.5 13h2.8l-.8 4.2 3.8-5.7h-2.8l.5-4Z" fill="#ff3b2f"/>
+      </g>
+      <text x="390" y="184" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Vite</text>
+    </g>
+    <g>
+      <rect x="507" y="158" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(520, 167)">
+        <path d="M12 6.8c-2.6 0-4.2 1.3-4.8 3.9 1-1.3 2.1-1.8 3.4-1.5.7.2 1.2.7 1.8 1.3.9.9 2 2 4.4 2 2.6 0 4.2-1.3 4.8-3.9-1 1.3-2.1 1.8-3.4 1.5-.7-.2-1.2-.7-1.8-1.3C15.5 7.9 14.4 6.8 12 6.8ZM7.2 12.6c-2.6 0-4.2 1.3-4.8 3.9 1-1.3 2.1-1.8 3.4-1.5.7.2 1.2.7 1.8 1.3.9.9 2 2 4.4 2 2.6 0 4.2-1.3 4.8-3.9-1 1.3-2.1 1.8-3.4 1.5-.7-.2-1.2-.7-1.8-1.3-.9-.9-2-2-4.4-2Z" fill="#e4e4e7"/>
+      </g>
+      <text x="551" y="184" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Tailwind</text>
+    </g>
+  </g>
+
+  <g>
+    <circle cx="29" cy="217" r="3.5" fill="#e4e4e7"/>
+    <text x="39" y="220" class="font-mono txt-muted" font-size="11.5" font-weight="700" letter-spacing="0.9">BACKEND &amp; AI</text>
+    <g>
+      <rect x="24" y="230" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(37, 239)">
+        <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z" fill="none" stroke="#e4e4e7" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 14.8V9.2l5 5.6V9.2" fill="none" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="68" y="256" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Node.js</text>
+    </g>
+    <g>
+      <rect x="185" y="230" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(198, 239)">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#a1a1aa" stroke-width="1.5"/><text x="12" y="15.3" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#fafafa">ex</text>
+      </g>
+      <text x="229" y="256" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Express</text>
+    </g>
+    <g>
+      <rect x="346" y="230" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(359, 239)">
+        <path d="M4 18c4-1 6-8 10-10 2-1 4-1 6-1" fill="none" stroke="#ff3b2f" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="15.5" r="2" fill="#e4e4e7"/><circle cx="11.5" cy="11.5" r="2" fill="#e4e4e7"/><circle cx="16.5" cy="8" r="2" fill="#ff3b2f"/><circle cx="18" cy="14" r="1.5" fill="#71717a"/>
+      </g>
+      <text x="390" y="256" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Scikit-learn</text>
+    </g>
+    <g>
+      <rect x="507" y="230" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(520, 239)">
+        <path d="M12 2.8 19 6v5.5c0 4.6-2.9 8.2-7 9.7-4.1-1.5-7-5.1-7-9.7V6l7-3.2Z" fill="none" stroke="#e4e4e7" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="#ff3b2f"/><path d="M12 13v3" stroke="#ff3b2f" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <text x="551" y="256" class="font-sans txt-secondary" font-size="13.5" font-weight="600">JWT</text>
+    </g>
+  </g>
+
+  <g>
+    <circle cx="29" cy="289" r="3.5" fill="#a1a1aa"/>
+    <text x="39" y="292" class="font-mono txt-muted" font-size="11.5" font-weight="700" letter-spacing="0.9">DATABASE</text>
+    <g>
+      <rect x="24" y="302" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(37, 311)">
+        <ellipse cx="12" cy="6.8" rx="7" ry="2.8" fill="none" stroke="#fafafa" stroke-width="1.6"/><path d="M5 6.8v5.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.8M5 12v5.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V12" fill="none" stroke="#a1a1aa" stroke-width="1.6"/>
+      </g>
+      <text x="68" y="328" class="font-sans txt-secondary" font-size="13.5" font-weight="600">PostgreSQL</text>
+    </g>
+    <g>
+      <rect x="185" y="302" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(198, 311)">
+        <path d="M12 3c3.8 4.1 5.6 7.5 5.6 10.6 0 3.2-2.2 5.6-5 6.4V21h-1.2v-1c-2.8-.8-5-3.2-5-6.4C6.4 10.5 8.2 7.1 12 3Z" fill="none" stroke="#e4e4e7" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5V19" stroke="#ff3b2f" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <text x="229" y="328" class="font-sans txt-secondary" font-size="13.5" font-weight="600">MongoDB</text>
+    </g>
+    <g>
+      <rect x="346" y="302" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(359, 311)">
+        <path d="M13.2 3 5.5 13.5h6l-.7 7.5 7.7-10.5h-6l.7-7.5Z" fill="#ff3b2f" stroke="#ff3b2f" stroke-width="1" stroke-linejoin="round"/>
+      </g>
+      <text x="390" y="328" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Supabase</text>
+    </g>
+    <g>
+      <rect x="507" y="302" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(520, 311)">
+        <rect x="4" y="5" width="16" height="5" rx="2" fill="none" stroke="#e4e4e7" stroke-width="1.6"/><rect x="4" y="14" width="16" height="5" rx="2" fill="none" stroke="#a1a1aa" stroke-width="1.6"/><path d="M8 7.5h3M8 16.5h3M15.5 10v4" stroke="#ff3b2f" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <text x="551" y="328" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Mongoose</text>
+    </g>
+  </g>
+
+  <g>
+    <circle cx="29" cy="361" r="3.5" fill="#f87171"/>
+    <text x="39" y="364" class="font-mono txt-muted" font-size="11.5" font-weight="700" letter-spacing="0.9">DEPLOY &amp; TOOLS</text>
+    <g>
+      <rect x="24" y="374" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(37, 383)">
+        <path d="M12 4.5 21 19.5H3L12 4.5Z" fill="#fafafa"/>
+      </g>
+      <text x="68" y="400" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Vercel</text>
+    </g>
+    <g>
+      <rect x="185" y="374" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(198, 383)">
+        <path d="M12.5 4.5a6.5 6.5 0 0 1 0 13H9.2a3.3 3.3 0 0 0-3.2 3V4.5h6.5Z" fill="#e4e4e7"/><circle cx="15" cy="11" r="2.2" fill="#ff3b2f"/>
+      </g>
+      <text x="229" y="400" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Render</text>
+    </g>
+    <g>
+      <rect x="346" y="374" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(359, 383)">
+        <rect x="5" y="5" width="14" height="14" rx="2.5" transform="rotate(45 12 12)" fill="none" stroke="#ff3b2f" stroke-width="1.7"/><circle cx="12" cy="8.5" r="1.5" fill="#fafafa"/><circle cx="12" cy="15.5" r="1.5" fill="#fafafa"/><circle cx="15.5" cy="12" r="1.5" fill="#fafafa"/><path d="M12 10v4M12 10.2 14.5 11.4" stroke="#fafafa" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <text x="390" y="400" class="font-sans txt-secondary" font-size="13.5" font-weight="600">Git</text>
+    </g>
+    <g>
+      <rect x="507" y="374" width="149" height="42" rx="10" class="tile"/>
+      <g transform="translate(520, 383)">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="#e4e4e7" stroke-width="1.6"/><path d="M10.2 8.6 15.8 12l-5.6 3.4V8.6Z" fill="#ff3b2f"/>
+      </g>
+      <text x="551" y="400" class="font-sans txt-secondary" font-size="13.5" font-weight="600">GH Actions</text>
+    </g>
+  </g>
+</svg>

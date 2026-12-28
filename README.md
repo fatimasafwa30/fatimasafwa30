@@ -7,6 +7,10 @@
 
   <br /><br />
 
+  <img src="./assets/tech-stack.svg" alt="Tech Stack — 20 verified tools used by Fatima Safwa" width="100%" />
+
+  <br /><br />
+
   <p>
     <strong>B.E. Computer Science (AI &amp; ML)</strong> · Anjuman Institute of Technology and Management, Bangalore (2024–2028)
     <br />
