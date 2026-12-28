@@ -3,6 +3,10 @@
 
   <br /><br />
 
+  <img src="./assets/deploy-day.svg" alt="Deploy day — real GitHub contribution calendar for fatimasafwa30" width="100%" />
+
+  <br /><br />
+
   <p>
     <strong>B.E. Computer Science (AI &amp; ML)</strong> · Anjuman Institute of Technology and Management, Bangalore (2024–2028)
     <br />
