@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 96" width="100%" role="img" aria-labelledby="es-title es-desc">
+  <title id="es-title">Enter SAFWA.SYS — The Engineering Challenge</title>
+  <desc id="es-desc">Launch banner for SAFWA.SYS, a four-level interactive engineering challenge covering diagnostics, architecture, security, and deployment.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    </style>
+    <pattern id="es-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#27272a" opacity="0.65"/>
+    </pattern>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="678.5" height="94.5" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="1.5" y="1.5" width="677" height="93" rx="13" fill="url(#es-dots)" opacity="0.6"/>
+  <rect x="24" y="0.75" width="112" height="2.5" rx="1.25" fill="#ff3b2f"/>
+
+  <!-- Subtle corner ticks -->
+  <rect x="10" y="10" width="5" height="5" rx="1" fill="#ff3b2f" opacity="0.85"/>
+  <rect x="665" y="81" width="5" height="5" rx="1" fill="#ff3b2f" opacity="0.85"/>
+
+  <!-- Status badge + Title -->
+  <circle cx="34" cy="30" r="4" fill="#ff3b2f"/>
+  <text x="45" y="34" class="font-mono" fill="#f87171" font-size="11.5" font-weight="700" letter-spacing="1.1">INTERACTIVE CHALLENGE · 4 LEVELS</text>
+  <text x="30" y="61" class="font-sans" fill="#fafafa" font-size="25" font-weight="800" letter-spacing="-0.4">SAFWA.SYS</text>
+  <text x="30" y="79" class="font-mono" fill="#a1a1aa" font-size="12">Diagnostics · Architecture · Security · Final Deployment</text>
+
+  <!-- CTA Pill -->
+  <rect x="466" y="26" width="190" height="44" rx="11" fill="#ff3b2f"/>
+  <path d="M487 42.5 L495.5 48 L487 53.5 Z" fill="#09090b"/>
+  <text x="504" y="53" class="font-mono" fill="#09090b" font-size="13.5" font-weight="800" letter-spacing="0.3">ENTER SAFWA.SYS</text>
+</svg>

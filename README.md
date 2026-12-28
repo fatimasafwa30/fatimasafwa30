@@ -7,7 +7,7 @@
 
   <br /><br />
 
-  <img src="./assets/tech-stack.svg" alt="Tech Stack — 20 verified tools used by Fatima Safwa" width="100%" />
+  <img src="./assets/tech-stack.svg" alt="Core Tech Stack — Python, TypeScript, JavaScript, Scikit-learn, PostgreSQL, MongoDB, React, Next.js, Node.js, Express, Vercel, and Git" width="380" />
 
   <br /><br />
 
@@ -46,6 +46,14 @@ Click the button below to open a pre-filled GitHub issue. Submit it, and a GitHu
 <!-- GUESTBOOK:END -->
 
 ---
+
+<div align="center">
+  <a href="https://fatimasafwa30.github.io/fatimasafwa30/">
+    <img src="./assets/enter-safwa-sys.svg" alt="Enter SAFWA.SYS — The Engineering Challenge" width="100%" />
+  </a>
+</div>
+
+<br />
 
 ## Featured Projects
 
