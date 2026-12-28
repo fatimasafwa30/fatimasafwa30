@@ -2,29 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SAFWA.SYS — The Engineering Challenge</title>
-  <meta name="description" content="Enter SAFWA.SYS — a four-level interactive engineering challenge covering diagnostics, architecture, security, and deployment." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SAFWA.SYS — NEON RUNNER</title>
+  <meta name="description" content="SAFWA.SYS — NEON RUNNER. Dodge obstacles, collect data fragments and rare energy cores, and beat your personal best." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="shell">
-    <!-- Persistent Developer Chrome -->
+    <!-- Persistent Arcade Chrome -->
     <header class="chrome" aria-label="System header">
       <div class="chrome-left">
         <span class="chrome-dots" aria-hidden="true">
           <span></span><span></span><span class="dot-accent"></span>
         </span>
         <span class="chrome-id">
-          <strong>SAFWA.SYS</strong>
-          <span class="chrome-ver">v1.0</span>
+          <strong>SAFWA<span class="accent">.SYS</span></strong>
+          <span class="chrome-sep">/</span>
+          <span class="chrome-sub">NEON RUNNER</span>
         </span>
       </div>
-
       <div class="chrome-right">
-        <span id="timer-pill" class="meta-chip timer-chip hidden" aria-live="off">02:30</span>
-        <span id="score-pill" class="meta-chip hidden">0 PTS</span>
-        <span id="status-pill" class="status-pill" role="status" aria-live="polite">
+        <span class="status-pill" role="status" aria-live="polite">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="status-text">STANDBY</span>
         </span>
@@ -32,286 +30,183 @@
       </div>
     </header>
 
-    <!-- Progress Rail -->
-    <nav id="progress-rail" class="progress-rail" aria-label="Challenge stages">
-      <ol class="rail-list">
-        <li class="rail-step is-active" data-stage="boot"><span class="rail-idx">00</span> BOOT</li>
-        <li class="rail-step" data-stage="01"><span class="rail-idx">01</span> DIAGNOSTICS</li>
-        <li class="rail-step" data-stage="02"><span class="rail-idx">02</span> ARCHITECTURE</li>
-        <li class="rail-step" data-stage="03"><span class="rail-idx">03</span> SECURITY</li>
-        <li class="rail-step" data-stage="04"><span class="rail-idx">04</span> DEPLOY</li>
-        <li class="rail-step" data-stage="unlock"><span class="rail-idx">★</span> UNLOCK</li>
-      </ol>
-    </nav>
-
-    <main>
+    <main class="stage-wrap">
       <!-- =================================================================
-           VIEW 1: OPENING / BOOT SCREEN
+           SCREEN 1: OPENING SCREEN
            ================================================================= -->
-      <section id="view-boot" class="boot-frame" aria-labelledby="hero-title">
+      <section id="screen-start" class="frame start-frame" aria-labelledby="runner-title">
         <span class="tick tick-tl" aria-hidden="true"></span>
         <span class="tick tick-tr" aria-hidden="true"></span>
         <span class="tick tick-bl" aria-hidden="true"></span>
         <span class="tick tick-br" aria-hidden="true"></span>
 
-        <div class="boot-grid">
-          <div class="boot-copy">
-            <div class="eyebrow">
-              <span class="eyebrow-dot" aria-hidden="true"></span>
-              THE ENGINEERING CHALLENGE
-            </div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          SAFWA.SYS · ARCADE ENGINE
+        </div>
 
-            <h1 id="hero-title" class="hero-title">SAFWA<span class="accent">.SYS</span></h1>
-            <p class="hero-tagline">Engineering is not just writing code. It's solving problems.</p>
-            <p class="hero-desc">
-              Enter a simulated developer environment and clear four progressive engineering gates — diagnostics, architecture trade-offs, security review, and production deployment — to unlock the verified project directory.
-            </p>
+        <h1 id="runner-title" class="hero-title">NEON <span class="accent">RUNNER</span></h1>
+        <p class="hero-sub">DODGE. COLLECT. SURVIVE.</p>
+        <p class="hero-tagline">RUN THE SYSTEM. BEAT THE LIMIT.</p>
 
-            <fieldset class="mode-group">
-              <legend class="field-label">SESSION MODE</legend>
-              <div class="mode-options">
-                <button type="button" class="mode-btn is-selected" data-mode="standard" aria-pressed="true">
-                  <span class="mode-head">Standard <span class="mode-tag">DEFAULT</span></span>
-                  <span class="mode-sub">Untimed · focus on reasoning</span>
-                </button>
-                <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false">
-                  <span class="mode-head">Challenge <span class="mode-tag mode-tag-red">2:30</span></span>
-                  <span class="mode-sub">Countdown timer · bonus points</span>
-                </button>
+        <div class="best-banner" aria-label="Saved personal best score">
+          <span class="best-label">BEST SCORE</span>
+          <strong id="start-best" class="best-value">0</strong>
+        </div>
+
+        <div>
+          <button id="btn-start" type="button" class="btn-primary btn-lg">
+            <span aria-hidden="true">▶</span>
+            <span>START RUN</span>
+          </button>
+        </div>
+
+        <div class="controls-grid" aria-label="Game controls">
+          <div class="ctrl-item">
+            <span class="ctrl-key">← → / A D</span>
+            <span class="ctrl-desc">Switch lane</span>
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-key">SPACE / ↑</span>
+            <span class="ctrl-desc">Jump low bar</span>
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-key">SWIPE</span>
+            <span class="ctrl-desc">Mobile move &amp; jump</span>
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-key">ESC</span>
+            <span class="ctrl-desc">Pause / resume</span>
+          </div>
+        </div>
+
+        <p class="privacy-note">Local best score stored on this device only · No login · No global leaderboard</p>
+      </section>
+
+      <!-- =================================================================
+           SCREEN 2: LIVE GAMEPLAY HUD & CANVAS ARENA
+           ================================================================= -->
+      <section id="screen-play" class="play-frame hidden" aria-label="Neon Runner arena">
+        <div class="hud" role="status" aria-live="off">
+          <div class="hud-cell">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score" class="hud-value">0</strong>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-label">BEST</span>
+            <strong id="hud-best" class="hud-value">0</strong>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-label">FRAGMENTS</span>
+            <strong id="hud-fragments" class="hud-value hud-accent">0</strong>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-label">COMBO</span>
+            <strong id="hud-combo" class="hud-value">1x</strong>
+          </div>
+          <button id="btn-pause" type="button" class="btn-hud-pause" aria-label="Pause run">
+            <span aria-hidden="true">❚❚</span>
+            <span>PAUSE</span>
+          </button>
+        </div>
+
+        <div id="arena" class="arena">
+          <canvas id="game-canvas" class="game-canvas" aria-label="Neon Runner track. Use arrow keys or A and D to switch lanes, Space to jump, Escape to pause."></canvas>
+
+          <!-- Pause Overlay -->
+          <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <div class="overlay-card">
+              <div class="eyebrow eyebrow-sm">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                HALTED
               </div>
-            </fieldset>
-
-            <div class="boot-actions">
-              <button id="btn-init" type="button" class="btn-primary">
-                <span>Initialize Session</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <button id="btn-open-terminal" type="button" class="btn-secondary">
-                Open Console
-              </button>
-            </div>
-            <p id="best-score-note" class="best-note hidden"></p>
-          </div>
-
-          <div class="terminal boot-terminal" aria-label="System boot output">
-            <div class="term-bar">
-              <span class="term-title">sys://boot.log</span>
-              <span class="term-meta">NO AUTH</span>
-            </div>
-            <div id="boot-log" class="term-body" role="log" aria-live="polite"></div>
-            <div class="term-prompt-line">
-              <span class="prompt-sig">safwa@sys:~$</span>
-              <span class="prompt-cmd">ready</span>
-              <span class="cursor-block" aria-hidden="true"></span>
+              <h2 id="pause-title" class="overlay-title">RUN PAUSED</h2>
+              <p class="overlay-sub">Press <code>ESC</code> or click Resume to jump back into the system.</p>
+              <div class="overlay-actions">
+                <button id="btn-resume" type="button" class="btn-primary">▶ RESUME</button>
+                <button id="btn-restart-pause" type="button" class="btn-secondary">↻ RESTART</button>
+                <button id="btn-exit" type="button" class="btn-ghost">← EXIT</button>
+              </div>
             </div>
           </div>
+        </div>
+
+        <!-- Working Mobile Touch Controls -->
+        <div class="touch-bar" aria-label="Touch controls">
+          <button id="touch-left" type="button" class="touch-btn" aria-label="Move left">←</button>
+          <button id="touch-jump" type="button" class="touch-btn touch-jump" aria-label="Jump">↑ JUMP</button>
+          <button id="touch-right" type="button" class="touch-btn" aria-label="Move right">→</button>
         </div>
       </section>
 
       <!-- =================================================================
-           VIEW 2: CONSOLE, TERMINAL & LEVEL SELECTION
+           SCREEN 3: GAME OVER SCREEN
            ================================================================= -->
-      <section id="view-console" class="console-view hidden" aria-label="SAFWA.SYS Command Console">
-        <div class="console-top">
-          <div>
-            <p class="eyebrow eyebrow-sm">
-              <span class="eyebrow-dot" aria-hidden="true"></span>
-              SESSION INITIALIZED
-            </p>
-            <h2 class="section-title">Select Engineering Gate</h2>
-          </div>
-          <div class="console-meta">
-            <span id="active-mode-badge" class="meta-chip">MODE: STANDARD</span>
-            <button id="btn-back-boot" type="button" class="btn-ghost">← Boot</button>
-          </div>
-        </div>
-
-        <div class="console-layout">
-          <div class="levels-col">
-            <div id="level-grid" class="level-grid" role="list" aria-label="Challenge levels"></div>
-
-            <aside id="level-briefing" class="briefing" aria-live="polite">
-              <div class="briefing-head">
-                <div>
-                  <span id="brief-code" class="brief-code">LEVEL 01</span>
-                  <h3 id="brief-title" class="brief-title">System Diagnostics</h3>
-                </div>
-                <span id="brief-state" class="state-chip state-ready">READY</span>
-              </div>
-              <p id="brief-desc" class="brief-desc"></p>
-              <dl class="brief-meta">
-                <div><dt>TASKS</dt><dd id="brief-tasks">—</dd></div>
-                <div><dt>SCORE</dt><dd id="brief-score">+150 / task</dd></div>
-                <div><dt>HINT</dt><dd>-40 pts</dd></div>
-              </dl>
-              <div class="brief-actions">
-                <button id="btn-launch-level" type="button" class="btn-primary btn-sm">
-                  <span>Launch Level 01</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-                <span id="brief-note" class="brief-note"></span>
-              </div>
-            </aside>
-          </div>
-
-          <div class="terminal console-terminal" aria-label="Interactive system terminal">
-            <div class="term-bar">
-              <span class="term-title">safwa@sys: ~/challenge</span>
-              <button id="btn-clear-term" type="button" class="term-clear">clear</button>
-            </div>
-            <div id="term-output" class="term-body term-scroll" role="log" aria-live="polite"></div>
-            <form id="term-form" class="term-input-row" autocomplete="off">
-              <label for="term-input" class="prompt-sig">safwa@sys:~$</label>
-              <input id="term-input" type="text" class="term-input" placeholder="type 'help'" spellcheck="false" aria-label="Terminal command input" />
-            </form>
-            <div class="term-quick" aria-label="Quick terminal commands">
-              <button type="button" class="cmd-chip" data-cmd="help">help</button>
-              <button type="button" class="cmd-chip" data-cmd="levels">levels</button>
-              <button type="button" class="cmd-chip" data-cmd="status">status</button>
-              <button type="button" class="cmd-chip" data-cmd="start">start</button>
-              <button type="button" class="cmd-chip" data-cmd="mode challenge">challenge</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           VIEW 3: ACTIVE CHALLENGE TASK
-           ================================================================= -->
-      <section id="view-task" class="task-view hidden" aria-live="polite">
-        <div class="task-head">
-          <div>
-            <span id="task-level-code" class="brief-code">LEVEL 01 · DIAGNOSTICS</span>
-            <h2 id="task-label" class="section-title">DIAG-01 · Python</h2>
-          </div>
-          <div class="task-head-right">
-            <span id="task-progress-chip" class="meta-chip">TASK 1 / 2</span>
-            <button id="btn-exit-console" type="button" class="btn-ghost">← Console</button>
-          </div>
-        </div>
-
-        <article class="task-card">
-          <p id="task-prompt" class="task-prompt"></p>
-
-          <div id="task-code-wrap" class="code-box hidden">
-            <div class="code-bar">
-              <span id="task-code-lang">code</span>
-              <span>read-only</span>
-            </div>
-            <pre><code id="task-code"></code></pre>
-          </div>
-
-          <div id="task-options" class="options-grid" role="group" aria-label="Answer choices"></div>
-
-          <div class="task-controls">
-            <button id="btn-hint" type="button" class="btn-ghost">Show Hint (-40 pts)</button>
-            <div id="task-hint-box" class="hint-box hidden" role="note"></div>
-          </div>
-
-          <div id="task-feedback" class="feedback-box hidden" role="status" aria-live="polite"></div>
-
-          <div class="task-footer">
-            <button id="btn-next-task" type="button" class="btn-primary hidden">
-              <span id="btn-next-label">Next Task</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </article>
-      </section>
-
-      <!-- =================================================================
-           VIEW 4: DEPLOYMENT SEQUENCE
-           ================================================================= -->
-      <section id="view-deploy" class="boot-frame deploy-view hidden" aria-live="polite">
+      <section id="screen-gameover" class="frame gameover-frame hidden" aria-live="polite" aria-labelledby="go-title">
         <span class="tick tick-tl" aria-hidden="true"></span>
         <span class="tick tick-tr" aria-hidden="true"></span>
         <span class="tick tick-bl" aria-hidden="true"></span>
         <span class="tick tick-br" aria-hidden="true"></span>
 
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>FINAL DEPLOYMENT</p>
-        <h2 class="section-title">Deploying Release Pipeline...</h2>
-        <div class="deploy-track" aria-hidden="true">
-          <div id="deploy-bar" class="deploy-bar"></div>
+        <div class="eyebrow eyebrow-red">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>CRITICAL COLLISION</span>
         </div>
-        <div class="terminal deploy-term">
-          <div class="term-bar">
-            <span class="term-title">safwa@sys: ~/deploy</span>
-            <span id="deploy-pct" class="term-meta">0%</span>
+
+        <h2 id="go-title" class="go-title">SYSTEM <span class="accent">OVERLOAD</span></h2>
+        <p class="hero-tagline go-sub">RUN THE SYSTEM. BEAT THE LIMIT.</p>
+
+        <div class="summary-grid">
+          <div class="summary-cell summary-cell-accent">
+            <span class="hud-label">FINAL SCORE</span>
+            <strong id="go-score">0</strong>
           </div>
-          <div id="deploy-log" class="term-body" role="log"></div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           VIEW 5: SYSTEM UNLOCKED — RESULTS & VERIFIED PROJECT DATABASE
-           ================================================================= -->
-      <section id="view-unlock" class="unlock-view hidden" aria-live="polite">
-        <div class="boot-frame unlock-hero">
-          <span class="tick tick-tl" aria-hidden="true"></span>
-          <span class="tick tick-tr" aria-hidden="true"></span>
-          <span class="tick tick-bl" aria-hidden="true"></span>
-          <span class="tick tick-br" aria-hidden="true"></span>
-
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>SYSTEM UNLOCKED</p>
-          <h2 id="unlock-heading" class="unlock-title">&lt;SAFWA.SYS — SYSTEM UNLOCKED&gt;</h2>
-          <p id="unlock-sub" class="hero-desc unlock-sub"></p>
-
-          <div class="summary-grid">
-            <div class="summary-box">
-              <span class="summary-label">FINAL SCORE</span>
-              <strong id="res-score">0</strong>
-            </div>
-            <div class="summary-box">
-              <span class="summary-label">FIRST-TRY ACCURACY</span>
-              <strong id="res-accuracy">0%</strong>
-            </div>
-            <div class="summary-box">
-              <span class="summary-label">TIME</span>
-              <strong id="res-time">0:00</strong>
-            </div>
-            <div class="summary-box">
-              <span class="summary-label">HINTS USED</span>
-              <strong id="res-hints">0</strong>
-            </div>
-            <div class="summary-box">
-              <span class="summary-label">LOCAL BEST</span>
-              <strong id="res-best">0</strong>
-            </div>
+          <div class="summary-cell">
+            <span class="hud-label">BEST SCORE</span>
+            <strong id="go-best">0</strong>
           </div>
-          <p class="local-note">Personal best saved locally on this device only — not a global leaderboard.</p>
-
-          <div class="unlock-actions">
-            <a class="btn-primary" href="https://safwa-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">
-              <span>EXPLORE PORTFOLIO</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a class="btn-secondary" href="https://github.com/fatimasafwa30" target="_blank" rel="noopener noreferrer">
-              <span>GitHub Profile</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <button id="btn-replay" type="button" class="btn-ghost btn-replay">
-              <span>Replay Challenge</span>
-              <span aria-hidden="true">↻</span>
-            </button>
+          <div class="summary-cell">
+            <span class="hud-label">SURVIVED</span>
+            <strong id="go-time">00:00</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="hud-label">FRAGMENTS</span>
+            <strong id="go-fragments">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="hud-label">CORES</span>
+            <strong id="go-cores">0</strong>
           </div>
         </div>
 
-        <div class="projects-head">
-          <h3 class="section-title">Verified Project Directory</h3>
-          <p class="brief-note">Direct links to repositories and live demos — only verified facts and roles shown.</p>
+        <p id="go-new-best" class="new-best hidden">★ NEW LOCAL BEST</p>
+
+        <div class="go-actions">
+          <button id="btn-play-again" type="button" class="btn-primary btn-lg">
+            <span aria-hidden="true">↻</span>
+            <span>PLAY AGAIN</span>
+          </button>
+          <a class="btn-secondary btn-lg" href="https://safwa-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">
+            <span>EXPLORE MY PROJECTS</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
-        <div id="unlock-projects" class="project-grid"></div>
+        <div class="go-footer-links">
+          <a href="https://github.com/fatimasafwa30" target="_blank" rel="noopener noreferrer">github.com/fatimasafwa30 ↗</a>
+          <span aria-hidden="true">·</span>
+          <button id="btn-go-home" type="button" class="link-btn">Back to Title</button>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
-      <span>Zero backend · Zero authentication · Local high score only</span>
-      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>Zero backend · Zero login · Local personal best only · Reduced-motion supported</span>
+      <span aria-hidden="true">·</span>
       <a href="https://safwa-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
     </footer>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

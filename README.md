@@ -49,7 +49,7 @@ Click the button below to open a pre-filled GitHub issue. Submit it, and a GitHu
 
 <div align="center">
   <a href="https://fatimasafwa30.github.io/fatimasafwa30/">
-    <img src="./assets/enter-safwa-sys.svg" alt="Enter SAFWA.SYS — The Engineering Challenge" width="100%" />
+    <img src="./assets/enter-safwa-sys.svg" alt="Enter SAFWA.SYS — NEON RUNNER" width="100%" />
   </a>
 </div>
 

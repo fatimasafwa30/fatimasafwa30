@@ -1,661 +1,761 @@
-import {
-  CONFIG,
-  BOOT_LINES,
-  LEVELS,
-  DEPLOY_STEPS,
-  UNLOCKED_PROJECTS,
-} from "./data.js";
+(() => {
+  "use strict";
 
-const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-let isReducedMotion = reducedMotionQuery.matches;
-if (reducedMotionQuery.addEventListener) {
-  reducedMotionQuery.addEventListener("change", (e) => {
-    isReducedMotion = e.matches;
-  });
-}
+  const STORAGE_KEY = "safwa_neon_runner_best_v1";
+  const LANE_COUNT = 3; // 0: left, 1: center, 2: right
+  const JUMP_DURATION = 0.56; // seconds
+  const COMBO_WINDOW = 3.6; // seconds to keep combo alive
+  const MAX_COMBO = 5;
 
-// Persistent state
-const state = {
-  mode: "standard", // "standard" | "challenge"
-  view: "boot", // "boot" | "console" | "task" | "deploy" | "unlock"
-  selectedLevelIdx: 0,
-  completedLevels: new Set(),
-  currentTaskIdx: 0,
-  taskSolved: false,
-  taskHadWrongAttempt: false,
-  taskHintUsed: false,
-  score: 0,
-  hintsUsed: 0,
-  firstTryCorrect: 0,
-  totalTasks: LEVELS.reduce((sum, l) => sum + l.tasks.length, 0),
-  elapsedSeconds: 0,
-  challengeRemaining: CONFIG.challengeSeconds,
-  timerExpired: false,
-  timerId: null,
-};
-
-// DOM refs
-const $ = (id) => document.getElementById(id);
-const views = {
-  boot: $("view-boot"),
-  console: $("view-console"),
-  task: $("view-task"),
-  deploy: $("view-deploy"),
-  unlock: $("view-unlock"),
-};
-
-const bootLog = $("boot-log");
-const statusText = $("status-text");
-const scorePill = $("score-pill");
-const timerPill = $("timer-pill");
-const activeModeBadge = $("active-mode-badge");
-const bestScoreNote = $("best-score-note");
-const levelGrid = $("level-grid");
-const termOutput = $("term-output");
-const termForm = $("term-form");
-const termInput = $("term-input");
-const railSteps = Array.from(document.querySelectorAll(".rail-step"));
-const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
-
-function readLocalBest() {
-  try {
-    const raw = window.localStorage.getItem(CONFIG.storageKey);
-    const val = raw ? Number(raw) : 0;
-    return Number.isFinite(val) && val > 0 ? val : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveLocalBest(score) {
-  const prev = readLocalBest();
-  const next = Math.max(prev, score);
-  try {
-    window.localStorage.setItem(CONFIG.storageKey, String(next));
-  } catch {
-    // Ignore private-browsing storage errors cleanly
-  }
-  return next;
-}
-
-function formatTime(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
-}
-
-function showBestOnBoot() {
-  const best = readLocalBest();
-  if (best > 0) {
-    bestScoreNote.textContent = `Local personal best on this device: ${best} pts`;
-    bestScoreNote.classList.remove("hidden");
-  }
-}
-
-function appendLine(container, tag, text, cls = "") {
-  const p = document.createElement("p");
-  p.className = "log-line";
-  if (tag) {
-    const span = document.createElement("span");
-    span.className = "log-tag";
-    span.textContent = `[${tag}] `;
-    p.appendChild(span);
-  }
-  const msg = document.createElement("span");
-  msg.className = cls || "log-ok";
-  msg.textContent = text;
-  p.appendChild(msg);
-  container.appendChild(p);
-  container.scrollTop = container.scrollHeight;
-}
-
-function runBootSequence() {
-  bootLog.innerHTML = "";
-  if (isReducedMotion) {
-    BOOT_LINES.forEach((l) => appendLine(bootLog, l.tag, l.text));
-    return;
-  }
-  BOOT_LINES.forEach((l, i) => {
-    window.setTimeout(() => appendLine(bootLog, l.tag, l.text), 110 * (i + 1));
-  });
-}
-
-function levelUnlocked(idx) {
-  if (idx === 0) return true;
-  return state.completedLevels.has(LEVELS[idx - 1].id);
-}
-
-function setView(name) {
-  state.view = name;
-  Object.entries(views).forEach(([k, el]) => {
-    el.classList.toggle("hidden", k !== name);
-  });
-
-  const showHud = name === "console" || name === "task" || name === "deploy";
-  scorePill.classList.toggle("hidden", !showHud);
-  timerPill.classList.toggle("hidden", !(showHud && state.mode === "challenge"));
-
-  if (name === "boot") statusText.textContent = "STANDBY";
-  else if (name === "console") statusText.textContent = "ONLINE";
-  else if (name === "task") statusText.textContent = `LEVEL ${LEVELS[state.selectedLevelIdx].id}`;
-  else if (name === "deploy") statusText.textContent = "DEPLOYING";
-  else if (name === "unlock") statusText.textContent = "UNLOCKED";
-
-  updateScoreUI();
-  updateRail();
-}
-
-function updateScoreUI() {
-  scorePill.textContent = `${state.score} PTS`;
-  if (state.mode === "challenge") {
-    timerPill.textContent = formatTime(state.challengeRemaining);
-    timerPill.classList.toggle("is-urgent", state.challengeRemaining <= 30);
-  }
-}
-
-function updateRail() {
-  railSteps.forEach((step) => {
-    const stage = step.dataset.stage;
-    step.classList.remove("is-active", "is-done");
-    if (stage === "boot") {
-      if (state.view === "boot") step.classList.add("is-active");
-      else step.classList.add("is-done");
-      return;
-    }
-    if (stage === "unlock") {
-      if (state.view === "unlock") step.classList.add("is-active");
-      return;
-    }
-    if (state.completedLevels.has(stage)) {
-      step.classList.add("is-done");
-    }
-    if (
-      (state.view === "task" || state.view === "console") &&
-      LEVELS[state.selectedLevelIdx]?.id === stage
-    ) {
-      step.classList.add("is-active");
-    }
-  });
-}
-
-function startTimerIfNeeded() {
-  if (state.timerId !== null) return;
-  state.timerId = window.setInterval(() => {
-    if (state.view === "boot" || state.view === "unlock" || state.view === "deploy") {
-      return;
-    }
-    state.elapsedSeconds += 1;
-    if (state.mode === "challenge" && state.challengeRemaining > 0) {
-      state.challengeRemaining -= 1;
-      if (state.challengeRemaining === 0) {
-        state.timerExpired = true;
-      }
-      updateScoreUI();
-    }
-  }, 1000);
-}
-
-function stopTimer() {
-  if (state.timerId !== null) {
-    window.clearInterval(state.timerId);
-    state.timerId = null;
-  }
-}
-
-function setMode(nextMode) {
-  state.mode = nextMode === "challenge" ? "challenge" : "standard";
-  modeButtons.forEach((btn) => {
-    const active = btn.dataset.mode === state.mode;
-    btn.classList.toggle("is-selected", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-  activeModeBadge.textContent =
-    state.mode === "challenge" ? "MODE: CHALLENGE (2:30)" : "MODE: STANDARD";
-  updateScoreUI();
-}
-
-function renderLevels() {
-  levelGrid.innerHTML = "";
-  LEVELS.forEach((lvl, idx) => {
-    const done = state.completedLevels.has(lvl.id);
-    const unlocked = levelUnlocked(idx);
-    const stateLabel = done ? "CLEARED" : unlocked ? "READY" : "LOCKED";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "level-card" + (idx === state.selectedLevelIdx ? " is-selected" : "");
-    btn.setAttribute("role", "listitem");
-    btn.setAttribute("aria-pressed", String(idx === state.selectedLevelIdx));
-    btn.innerHTML = `
-      <div class="level-card-top">
-        <span class="level-num">${lvl.code}</span>
-        <span class="state-chip ${done ? "state-done" : unlocked ? "state-ready" : ""}">${stateLabel}</span>
-      </div>
-      <h3 class="level-title">${lvl.title}</h3>
-      <p class="level-summary">${lvl.summary}</p>
-    `;
-    btn.addEventListener("click", () => selectLevel(idx, true));
-    levelGrid.appendChild(btn);
-  });
-}
-
-function selectLevel(idx, echoToTerminal = false) {
-  if (idx < 0 || idx >= LEVELS.length) return;
-  state.selectedLevelIdx = idx;
-  const lvl = LEVELS[idx];
-  const done = state.completedLevels.has(lvl.id);
-  const unlocked = levelUnlocked(idx);
-
-  $("brief-code").textContent = lvl.code;
-  $("brief-title").textContent = lvl.title;
-  $("brief-state").textContent = done ? "CLEARED" : unlocked ? "READY" : "LOCKED";
-  $("brief-state").className = `state-chip ${done ? "state-done" : unlocked ? "state-ready" : ""}`;
-  $("brief-desc").textContent = lvl.description;
-  $("brief-tasks").textContent = `${lvl.tasks.length} ${lvl.tasks.length === 1 ? "task" : "tasks"}`;
-  $("brief-score").textContent = `+${CONFIG.basePoints} / task`;
-
-  const launchBtn = $("btn-launch-level");
-  const note = $("brief-note");
-  if (done) {
-    launchBtn.disabled = false;
-    launchBtn.querySelector("span").textContent = `Review ${lvl.code}`;
-    note.textContent = "Already cleared — replay for practice.";
-  } else if (unlocked) {
-    launchBtn.disabled = false;
-    launchBtn.querySelector("span").textContent = `Launch ${lvl.code}`;
-    note.textContent = "Answer every task accurately to unlock the next gate.";
-  } else {
-    launchBtn.disabled = true;
-    launchBtn.querySelector("span").textContent = `${lvl.code} Locked`;
-    note.textContent = `Clear LEVEL ${LEVELS[idx - 1].id} first to unlock.`;
-  }
-
-  renderLevels();
-  updateRail();
-  if (echoToTerminal) {
-    appendLine(termOutput, lvl.id, `Selected ${lvl.title} (${$("brief-state").textContent})`, "log-dim");
-  }
-}
-
-function openConsole() {
-  startTimerIfNeeded();
-  setView("console");
-  selectLevel(state.selectedLevelIdx, false);
-  if (termOutput.childElementCount === 0) {
-    appendLine(termOutput, "SYS", `Session initialized in ${state.mode.toUpperCase()} mode.`);
-    appendLine(termOutput, "INFO", "Type 'start' to begin Level 01 or 'help' for commands.", "log-dim");
-  }
-}
-
-function launchLevel(idx) {
-  if (!levelUnlocked(idx)) {
-    appendLine(termOutput, "LOCK", `Clear LEVEL ${LEVELS[idx - 1].id} before opening LEVEL ${LEVELS[idx].id}.`, "log-dim");
-    return;
-  }
-  state.selectedLevelIdx = idx;
-  state.currentTaskIdx = 0;
-  startTimerIfNeeded();
-  renderTask();
-  setView("task");
-}
-
-function renderTask() {
-  const lvl = LEVELS[state.selectedLevelIdx];
-  const task = lvl.tasks[state.currentTaskIdx];
-  state.taskSolved = false;
-  state.taskHadWrongAttempt = false;
-  state.taskHintUsed = false;
-
-  $("task-level-code").textContent = `${lvl.code} · ${lvl.title.toUpperCase()}`;
-  $("task-label").textContent = task.label;
-  $("task-progress-chip").textContent = `TASK ${state.currentTaskIdx + 1} / ${lvl.tasks.length}`;
-  $("task-prompt").textContent = task.prompt;
-
-  const codeWrap = $("task-code-wrap");
-  if (task.code) {
-    codeWrap.classList.remove("hidden");
-    $("task-code-lang").textContent = task.lang || "code";
-    $("task-code").textContent = task.code;
-  } else {
-    codeWrap.classList.add("hidden");
-    $("task-code").textContent = "";
-  }
-
-  const hintBtn = $("btn-hint");
-  const hintBox = $("task-hint-box");
-  hintBtn.disabled = false;
-  hintBtn.textContent = `Show Hint (-${CONFIG.hintPenalty} pts)`;
-  hintBox.classList.add("hidden");
-  hintBox.textContent = "";
-
-  const feedback = $("task-feedback");
-  feedback.classList.add("hidden");
-  feedback.className = "feedback-box hidden";
-  feedback.innerHTML = "";
-
-  const nextBtn = $("btn-next-task");
-  nextBtn.classList.add("hidden");
-
-  const optsEl = $("task-options");
-  optsEl.innerHTML = "";
-  task.options.forEach((opt) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "option-btn";
-    b.dataset.optionId = opt.id;
-    const key = document.createElement("span");
-    key.className = "option-key";
-    key.textContent = opt.id.toUpperCase();
-    const txt = document.createElement("span");
-    txt.textContent = opt.text;
-    b.append(key, txt);
-    b.addEventListener("click", () => handleAnswer(opt.id, b));
-    optsEl.appendChild(b);
-  });
-}
-
-function handleAnswer(optionId, btn) {
-  if (state.taskSolved) return;
-  const lvl = LEVELS[state.selectedLevelIdx];
-  const task = lvl.tasks[state.currentTaskIdx];
-  const feedback = $("task-feedback");
-
-  if (optionId === task.correct) {
-    state.taskSolved = true;
-    const alreadyCleared = state.completedLevels.has(lvl.id);
-
-    if (!alreadyCleared) {
-      let earned = CONFIG.basePoints;
-      if (state.taskHintUsed) earned -= CONFIG.hintPenalty;
-      if (!state.taskHadWrongAttempt) state.firstTryCorrect += 1;
-      state.score = Math.max(0, state.score + earned);
-    }
-
-    btn.classList.add("is-correct");
-    Array.from($("task-options").querySelectorAll(".option-btn")).forEach((el) => {
-      el.disabled = true;
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let isReducedMotion = reducedMotionQuery.matches;
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", (e) => {
+      isReducedMotion = e.matches;
     });
-    $("btn-hint").disabled = true;
+  }
 
-    feedback.className = "feedback-box feedback-ok";
-    const strong = document.createElement("strong");
-    strong.textContent = alreadyCleared
-      ? "VERIFIED (PRACTICE REVIEW)"
-      : state.taskHintUsed
-        ? `VERIFIED · +${CONFIG.basePoints - CONFIG.hintPenalty} PTS (hint applied)`
-        : `VERIFIED · +${CONFIG.basePoints} PTS`;
-    const body = document.createElement("span");
-    body.textContent = task.explanation;
-    feedback.innerHTML = "";
-    feedback.append(strong, body);
-    feedback.classList.remove("hidden");
+  // DOM refs
+  const $ = (id) => document.getElementById(id);
+  const screenStart = $("screen-start");
+  const screenPlay = $("screen-play");
+  const screenGameOver = $("screen-gameover");
+  const overlayPause = $("overlay-pause");
+  const statusText = $("status-text");
+  const arena = $("arena");
+  const canvas = $("game-canvas");
+  const ctx = canvas.getContext("2d");
 
-    const nextBtn = $("btn-next-task");
-    const isLastTask = state.currentTaskIdx === lvl.tasks.length - 1;
-    const isLastLevel = state.selectedLevelIdx === LEVELS.length - 1;
-    if (!isLastTask) {
-      $("btn-next-label").textContent = "Next Task";
-    } else if (!isLastLevel) {
-      $("btn-next-label").textContent = `Proceed to LEVEL ${LEVELS[state.selectedLevelIdx + 1].id}`;
-    } else {
-      $("btn-next-label").textContent = "Run Final Deployment";
+  const startBestEl = $("start-best");
+  const hudScoreEl = $("hud-score");
+  const hudBestEl = $("hud-best");
+  const hudFragmentsEl = $("hud-fragments");
+  const hudComboEl = $("hud-combo");
+
+  const goScoreEl = $("go-score");
+  const goBestEl = $("go-best");
+  const goTimeEl = $("go-time");
+  const goFragmentsEl = $("go-fragments");
+  const goCoresEl = $("go-cores");
+  const goNewBestEl = $("go-new-best");
+
+  // LocalStorage best score (private browsing safe)
+  function readBest() {
+    try {
+      const val = Number(window.localStorage.getItem(STORAGE_KEY) || "0");
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+    } catch {
+      return 0;
     }
-    nextBtn.classList.remove("hidden");
-    nextBtn.focus();
-    updateScoreUI();
-  } else {
-    state.taskHadWrongAttempt = true;
-    if (!state.completedLevels.has(lvl.id)) {
-      state.score = Math.max(0, state.score - CONFIG.wrongPenalty);
-    }
-    btn.classList.add("is-wrong");
-    btn.disabled = true;
-
-    feedback.className = "feedback-box feedback-err";
-    const strong = document.createElement("strong");
-    strong.textContent = state.completedLevels.has(lvl.id)
-      ? "INCORRECT — TRY AGAIN"
-      : `INCORRECT (-${CONFIG.wrongPenalty} PTS) — TRY AGAIN`;
-    const body = document.createElement("span");
-    body.textContent = "Review the code or scenario carefully and pick another option (or use the hint).";
-    feedback.innerHTML = "";
-    feedback.append(strong, body);
-    feedback.classList.remove("hidden");
-    updateScoreUI();
-  }
-}
-
-function advanceAfterTask() {
-  const lvl = LEVELS[state.selectedLevelIdx];
-  if (state.currentTaskIdx < lvl.tasks.length - 1) {
-    state.currentTaskIdx += 1;
-    renderTask();
-    return;
   }
 
-  // Mark level cleared
-  state.completedLevels.add(lvl.id);
-  appendLine(termOutput, "PASS", `Cleared ${lvl.code}: ${lvl.title}`);
-
-  if (state.selectedLevelIdx < LEVELS.length - 1) {
-    const nextIdx = state.selectedLevelIdx + 1;
-    selectLevel(nextIdx, false);
-    launchLevel(nextIdx);
-    return;
-  }
-
-  // Validate ALL levels truly cleared before deployment sequence
-  const allCleared = LEVELS.every((l) => state.completedLevels.has(l.id));
-  if (!allCleared) {
-    const firstMissing = LEVELS.findIndex((l) => !state.completedLevels.has(l.id));
-    selectLevel(firstMissing, true);
-    openConsole();
-    return;
-  }
-
-  runDeploymentSequence();
-}
-
-function runDeploymentSequence() {
-  stopTimer();
-  setView("deploy");
-  const log = $("deploy-log");
-  const bar = $("deploy-bar");
-  const pct = $("deploy-pct");
-  log.innerHTML = "";
-  bar.style.width = "0%";
-  pct.textContent = "0%";
-
-  if (isReducedMotion) {
-    DEPLOY_STEPS.forEach((step) => appendLine(log, "PASS", step));
-    bar.style.width = "100%";
-    pct.textContent = "100%";
-    showUnlockScreen();
-    return;
-  }
-
-  DEPLOY_STEPS.forEach((step, idx) => {
-    window.setTimeout(() => {
-      appendLine(log, "PASS", step);
-      const p = Math.round(((idx + 1) / DEPLOY_STEPS.length) * 100);
-      bar.style.width = `${p}%`;
-      pct.textContent = `${p}%`;
-      if (idx === DEPLOY_STEPS.length - 1) {
-        window.setTimeout(showUnlockScreen, 550);
+  function saveBest(val) {
+    const clean = Math.floor(Math.max(0, val));
+    const prev = readBest();
+    if (clean > prev) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(clean));
+      } catch {
+        // ignore storage errors
       }
-    }, 420 * (idx + 1));
-  });
-}
-
-function showUnlockScreen() {
-  if (state.mode === "challenge" && !state.timerExpired && state.challengeRemaining > 0) {
-    state.score += state.challengeRemaining * CONFIG.timeBonusPerSec;
-  }
-
-  const best = saveLocalBest(state.score);
-  const accuracy = Math.round((state.firstTryCorrect / state.totalTasks) * 100);
-
-  $("res-score").textContent = String(state.score);
-  $("res-accuracy").textContent = `${accuracy}%`;
-  $("res-time").textContent = formatTime(state.elapsedSeconds);
-  $("res-hints").textContent = String(state.hintsUsed);
-  $("res-best").textContent = String(best);
-
-  $("unlock-sub").textContent =
-    state.mode === "challenge"
-      ? state.timerExpired
-        ? "All four engineering gates validated (timer expired, no time bonus). Verified project directory unlocked below."
-        : `All four engineering gates validated with ${formatTime(state.challengeRemaining)} remaining (+${state.challengeRemaining * CONFIG.timeBonusPerSec} time bonus).`
-      : "All four engineering gates validated. Verified project directory unlocked below.";
-
-  const grid = $("unlock-projects");
-  grid.innerHTML = "";
-  UNLOCKED_PROJECTS.forEach((proj) => {
-    const card = document.createElement("article");
-    card.className = "project-card";
-
-    const stackHtml = proj.stack.map((t) => `<span class="stack-tag">${t}</span>`).join("");
-    const noteHtml = proj.note ? `<p class="proj-note">${proj.note}</p>` : "";
-    card.innerHTML = `
-      <div class="proj-head">
-        <h4 class="proj-name">${proj.name}</h4>
-        <span class="state-chip ${proj.badge === "TEAM OF 3" ? "state-ready" : ""}">${proj.badge}</span>
-      </div>
-      <p class="proj-desc">${proj.description}</p>
-      <p class="proj-role"><strong>Contribution:</strong> ${proj.contribution}</p>
-      ${noteHtml}
-      <div class="stack-tags">${stackHtml}</div>
-      <div class="proj-links">
-        <a href="${proj.demo}" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
-        <a href="${proj.repo}" target="_blank" rel="noopener noreferrer">Repository ↗</a>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
-
-  setView("unlock");
-  $("btn-replay").focus();
-}
-
-function resetGame() {
-  stopTimer();
-  state.completedLevels.clear();
-  state.selectedLevelIdx = 0;
-  state.currentTaskIdx = 0;
-  state.taskSolved = false;
-  state.taskHadWrongAttempt = false;
-  state.taskHintUsed = false;
-  state.score = 0;
-  state.hintsUsed = 0;
-  state.firstTryCorrect = 0;
-  state.elapsedSeconds = 0;
-  state.challengeRemaining = CONFIG.challengeSeconds;
-  state.timerExpired = false;
-  termOutput.innerHTML = "";
-  showBestOnBoot();
-  setView("boot");
-  runBootSequence();
-}
-
-function runCommand(raw) {
-  const input = raw.trim();
-  if (!input) return;
-  appendLine(termOutput, "", `safwa@sys:~$ ${input}`, "log-cmd");
-  const cmd = input.toLowerCase();
-
-  if (cmd === "help") {
-    appendLine(termOutput, "CMD", "help, levels, status, start, open 01..04, mode standard|challenge, clear, boot", "log-dim");
-  } else if (cmd === "levels") {
-    LEVELS.forEach((l, i) => {
-      const st = state.completedLevels.has(l.id) ? "CLEARED" : levelUnlocked(i) ? "READY" : "LOCKED";
-      appendLine(termOutput, l.id, `${l.title} — ${st}`, "log-dim");
-    });
-  } else if (cmd === "status") {
-    appendLine(termOutput, "SYS", `mode=${state.mode} | cleared=${state.completedLevels.size}/4 | score=${state.score} | hints=${state.hintsUsed}`);
-  } else if (cmd === "clear") {
-    termOutput.innerHTML = "";
-  } else if (cmd === "boot") {
-    setView("boot");
-  } else if (cmd === "mode standard" || cmd === "mode challenge") {
-    setMode(cmd.split(" ")[1]);
-    appendLine(termOutput, "OK", `Mode switched to ${state.mode.toUpperCase()}.`);
-  } else if (cmd === "start") {
-    const nextIdx = LEVELS.findIndex((l) => !state.completedLevels.has(l.id));
-    launchLevel(nextIdx === -1 ? 0 : nextIdx);
-  } else if (/^open\s+0?[1-4]$/.test(cmd)) {
-    const idx = Number(cmd.replace(/\D/g, "")) - 1;
-    selectLevel(idx, true);
-  } else {
-    appendLine(termOutput, "ERR", `Unknown command: '${input}'. Try 'help'.`, "log-dim");
-  }
-}
-
-// Event listeners
-modeButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    setMode(btn.dataset.mode);
-    if (state.view === "console") {
-      appendLine(termOutput, "OK", `Mode switched to ${state.mode.toUpperCase()}.`);
+      return { best: clean, isNew: true };
     }
-  });
-});
-
-$("btn-init").addEventListener("click", openConsole);
-$("btn-open-terminal").addEventListener("click", openConsole);
-$("btn-back-boot").addEventListener("click", () => setView("boot"));
-$("btn-exit-console").addEventListener("click", openConsole);
-$("btn-launch-level").addEventListener("click", () => launchLevel(state.selectedLevelIdx));
-$("btn-next-task").addEventListener("click", advanceAfterTask);
-$("btn-replay").addEventListener("click", resetGame);
-$("btn-clear-term").addEventListener("click", () => {
-  termOutput.innerHTML = "";
-});
-
-$("btn-hint").addEventListener("click", () => {
-  if (state.taskHintUsed || state.taskSolved) return;
-  const task = LEVELS[state.selectedLevelIdx].tasks[state.currentTaskIdx];
-  state.taskHintUsed = true;
-  if (!state.completedLevels.has(LEVELS[state.selectedLevelIdx].id)) {
-    state.hintsUsed += 1;
+    return { best: prev, isNew: false };
   }
-  const box = $("task-hint-box");
-  box.textContent = `Hint: ${task.hint}`;
-  box.classList.remove("hidden");
-  $("btn-hint").disabled = true;
-});
 
-termForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  runCommand(termInput.value);
-  termInput.value = "";
-});
+  function formatNum(n) {
+    return Math.floor(n).toLocaleString("en-US");
+  }
 
-document.querySelectorAll(".cmd-chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    runCommand(chip.dataset.cmd);
-    if (state.view === "console") termInput.focus();
-  });
-});
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
 
-// Keyboard shortcuts during active task (A-D select, Enter advances after solving)
-window.addEventListener("keydown", (e) => {
-  if (state.view !== "task") return;
-  const k = e.key.toLowerCase();
-  if (!state.taskSolved && ["a", "b", "c", "d"].includes(k)) {
-    const btn = $("task-options").querySelector(`[data-option-id="${k}"]`);
-    if (btn && !btn.disabled) {
-      e.preventDefault();
-      btn.click();
+  // Runtime state
+  let mode = "start"; // "start" | "playing" | "paused" | "gameover"
+  let rafId = 0;
+  let lastFrameAt = 0;
+  let viewW = 800;
+  let viewH = 450;
+
+  let playerLane = 1;
+  let playerX = 1; // smoothly eased lane index
+  let jumpElapsed = -1; // -1 = grounded, >=0 = jumping
+  let jumpHeight = 0; // 0..1 normalized
+
+  let score = 0;
+  let bestScore = readBest();
+  let fragments = 0;
+  let cores = 0;
+  let combo = 1;
+  let comboTimer = 0;
+  let survivedSec = 0;
+  let speed = 0.46; // track units per second
+  let trackScroll = 0;
+  let spawnCooldown = 0.4;
+  let waveCount = 0;
+  let shakeTime = 0;
+  let flashAlpha = 0;
+
+  let entities = []; // { type: "block"|"low"|"fragment"|"core", lane, z, hit }
+  let particles = []; // { x, y, vx, vy, life, maxLife, color, size }
+  let popups = []; // { x, y, text, color, life, maxLife }
+
+  function resizeCanvas() {
+    const rect = arena.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    viewW = rect.width;
+    viewH = rect.height;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (mode !== "start") render();
+  }
+
+  function setScreen(next) {
+    mode = next;
+    screenStart.classList.toggle("hidden", next !== "start");
+    screenPlay.classList.toggle("hidden", next !== "playing" && next !== "paused");
+    overlayPause.classList.toggle("hidden", next !== "paused");
+    screenGameOver.classList.toggle("hidden", next !== "gameover");
+
+    if (next === "start") statusText.textContent = "STANDBY";
+    else if (next === "playing") statusText.textContent = "RUNNING";
+    else if (next === "paused") statusText.textContent = "PAUSED";
+    else if (next === "gameover") statusText.textContent = "OVERLOAD";
+  }
+
+  function updateHud() {
+    hudScoreEl.textContent = formatNum(score);
+    hudBestEl.textContent = formatNum(Math.max(bestScore, score));
+    hudFragmentsEl.textContent = String(fragments);
+    hudComboEl.textContent = `${combo}x`;
+    startBestEl.textContent = formatNum(bestScore);
+  }
+
+  // Track perspective geometry helper
+  function getTrackMetrics() {
+    const horizonY = viewH * 0.31;
+    const bottomY = viewH * 0.99;
+    const topW = viewW * 0.28;
+    const botW = viewW * 0.92;
+    return { horizonY, bottomY, topW, botW, centerX: viewW * 0.5 };
+  }
+
+  // Maps lane (0..2) and depth z (0 = horizon, 1 = player line) to canvas (x, y, scale, laneWidth)
+  function project(laneFloat, z) {
+    const { horizonY, bottomY, topW, botW, centerX } = getTrackMetrics();
+    const p = Math.pow(Math.max(0, z), 1.48);
+    const y = horizonY + (bottomY - horizonY) * p;
+    const trackW = topW + (botW - topW) * p;
+    const laneW = trackW / LANE_COUNT;
+    const x = centerX + (laneFloat - 1) * laneW;
+    return { x, y, scale: 0.24 + p * 0.92, laneW, trackW };
+  }
+
+  function spawnParticles(x, y, color, count = 10) {
+    if (isReducedMotion) return;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 50 + Math.random() * 140;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        life: 0.42,
+        maxLife: 0.42,
+        color,
+        size: 2.5 + Math.random() * 2.5,
+      });
     }
-  } else if (state.taskSolved && e.key === "Enter" && document.activeElement !== $("btn-next-task")) {
+  }
+
+  function spawnPopup(x, y, text, color = "#fafafa") {
+    if (isReducedMotion) return;
+    popups.push({ x, y, text, color, life: 0.65, maxLife: 0.65 });
+  }
+
+  // Fair wave spawner: never creates an impossible 3-lane block wall
+  function spawnWave() {
+    waveCount += 1;
+    const difficulty = Math.min(1, survivedSec / 45);
+    const lanes = [0, 1, 2];
+
+    // Pick 1 safe lane guaranteed open
+    const safeLane = lanes[Math.floor(Math.random() * lanes.length)];
+    const otherLanes = lanes.filter((l) => l !== safeLane);
+
+    // Early game: mostly 1 obstacle; mid/late game: frequently 2 obstacles (still guaranteed safe path!)
+    const obstacleCount =
+      waveCount <= 2 ? 1 : Math.random() < 0.35 + difficulty * 0.42 ? 2 : 1;
+
+    const chosenObs = otherLanes
+      .sort(() => Math.random() - 0.5)
+      .slice(0, obstacleCount);
+
+    for (const lane of chosenObs) {
+      const isLow = waveCount >= 3 && Math.random() < 0.38;
+      entities.push({ type: isLow ? "low" : "block", lane, z: 0.02, hit: false });
+    }
+
+    // Place collectible in the safe lane (rare energy core ~15% after wave 2)
+    if (Math.random() < 0.78) {
+      const isCore = waveCount >= 3 && Math.random() < 0.16;
+      entities.push({
+        type: isCore ? "core" : "fragment",
+        lane: safeLane,
+        z: 0.02,
+        hit: false,
+      });
+    }
+  }
+
+  function moveLane(dir) {
+    if (mode !== "playing") return;
+    const next = Math.max(0, Math.min(LANE_COUNT - 1, playerLane + dir));
+    playerLane = next;
+  }
+
+  function triggerJump() {
+    if (mode !== "playing") return;
+    if (jumpElapsed < 0) {
+      jumpElapsed = 0;
+    }
+  }
+
+  function resetRunState() {
+    playerLane = 1;
+    playerX = 1;
+    jumpElapsed = -1;
+    jumpHeight = 0;
+    score = 0;
+    fragments = 0;
+    cores = 0;
+    combo = 1;
+    comboTimer = 0;
+    survivedSec = 0;
+    speed = 0.46;
+    trackScroll = 0;
+    spawnCooldown = 0.35;
+    waveCount = 0;
+    shakeTime = 0;
+    flashAlpha = 0;
+    entities = [];
+    particles = [];
+    popups = [];
+    bestScore = readBest();
+  }
+
+  function startRun() {
+    resetRunState();
+    setScreen("playing");
+    resizeCanvas();
+    updateHud();
+    spawnWave();
+    lastFrameAt = performance.now();
+    window.cancelAnimationFrame(rafId);
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (mode === "playing") {
+      setScreen("paused");
+      window.cancelAnimationFrame(rafId);
+    } else if (mode === "paused") {
+      setScreen("playing");
+      lastFrameAt = performance.now();
+      rafId = window.requestAnimationFrame(loop);
+    }
+  }
+
+  function exitToTitle() {
+    window.cancelAnimationFrame(rafId);
+    bestScore = readBest();
+    setScreen("start");
+    updateHud();
+  }
+
+  function triggerGameOver() {
+    window.cancelAnimationFrame(rafId);
+    const { best, isNew } = saveBest(score);
+    bestScore = best;
+
+    goScoreEl.textContent = formatNum(score);
+    goBestEl.textContent = formatNum(bestScore);
+    goTimeEl.textContent = formatTime(survivedSec);
+    goFragmentsEl.textContent = String(fragments);
+    goCoresEl.textContent = String(cores);
+    goNewBestEl.classList.toggle("hidden", !isNew);
+
+    setScreen("gameover");
+    updateHud();
+    $("btn-play-again").focus();
+  }
+
+  function update(dt) {
+    survivedSec += dt;
+
+    // Progressive speed ramp tuned for exciting 20–60s arcade runs
+    speed = Math.min(1.16, 0.46 + survivedSec * 0.0155);
+    trackScroll = (trackScroll + speed * dt * 1.4) % 1;
+
+    // Survival score ticks steadily with speed
+    score += dt * (10 + speed * 14);
+
+    // Smooth lane movement
+    const laneEase = 1 - Math.exp(-18 * dt);
+    playerX += (playerLane - playerX) * laneEase;
+
+    // Jump arc
+    if (jumpElapsed >= 0) {
+      jumpElapsed += dt;
+      const t = jumpElapsed / JUMP_DURATION;
+      if (t >= 1) {
+        jumpElapsed = -1;
+        jumpHeight = 0;
+      } else {
+        jumpHeight = Math.sin(t * Math.PI);
+      }
+    }
+
+    // Combo decay
+    if (combo > 1) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) {
+        combo = 1;
+        comboTimer = 0;
+      }
+    }
+
+    // Spawn waves with fair reaction cadence
+    const spawnInterval = Math.max(0.56, 1.24 - Math.min(0.68, survivedSec * 0.014));
+    spawnCooldown -= dt;
+    if (spawnCooldown <= 0) {
+      spawnWave();
+      spawnCooldown = spawnInterval;
+    }
+
+    // Advance entities & check collisions at player plane (z ~ 0.87..0.95)
+    const playerZ = 0.89;
+    const playerProj = project(playerX, playerZ);
+    const playerYVisual = playerProj.y - jumpHeight * (54 * playerProj.scale);
+
+    for (const ent of entities) {
+      ent.z += speed * dt;
+      if (ent.hit) continue;
+
+      const laneDiff = Math.abs(playerX - ent.lane);
+
+      if (ent.type === "fragment" || ent.type === "core") {
+        if (ent.z >= playerZ - 0.06 && ent.z <= playerZ + 0.08 && laneDiff < 0.56) {
+          ent.hit = true;
+          if (ent.type === "core") {
+            cores += 1;
+            combo = Math.min(MAX_COMBO, combo + 1);
+            comboTimer = COMBO_WINDOW;
+            const pts = 150 * combo;
+            score += pts;
+            flashAlpha = isReducedMotion ? 0 : 0.22;
+            spawnParticles(playerProj.x, playerYVisual - 18, "#ff3b2f", 14);
+            spawnPopup(playerProj.x, playerYVisual - 34, `+${pts} CORE`, "#ff3b2f");
+          } else {
+            fragments += 1;
+            comboTimer = COMBO_WINDOW;
+            if (fragments % 3 === 0) combo = Math.min(MAX_COMBO, combo + 1);
+            const pts = 25 * combo;
+            score += pts;
+            spawnParticles(playerProj.x, playerYVisual - 18, "#fafafa", 8);
+            spawnPopup(playerProj.x, playerYVisual - 30, `+${pts}`, "#fafafa");
+          }
+        }
+      } else {
+        // Obstacle collision window (tight & fair!)
+        if (ent.z >= playerZ - 0.035 && ent.z <= playerZ + 0.05 && laneDiff < 0.41) {
+          if (ent.type === "low" && jumpHeight > 0.36) {
+            ent.hit = true;
+            score += 20;
+            spawnPopup(playerProj.x, playerYVisual - 38, "CLEAR +20", "#a1a1aa");
+          } else {
+            ent.hit = true;
+            shakeTime = isReducedMotion ? 0 : 0.25;
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+    }
+
+    entities = entities.filter((e) => !e.hit && e.z < 1.15);
+
+    // Particles
+    for (const p of particles) {
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+    }
+    particles = particles.filter((p) => p.life > 0);
+
+    // Score popups
+    for (const pop of popups) {
+      pop.life -= dt;
+      pop.y -= 42 * dt;
+    }
+    popups = popups.filter((pop) => pop.life > 0);
+
+    if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 0.9);
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+    updateHud();
+  }
+
+  function render() {
+    ctx.save();
+    if (shakeTime > 0 && !isReducedMotion) {
+      const mag = shakeTime * 20;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // 1. Background void
+    ctx.fillStyle = "#09090b";
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const { horizonY, bottomY, topW, botW, centerX } = getTrackMetrics();
+
+    // Subtle dot horizon sky
+    ctx.fillStyle = "#27272a";
+    const dotStep = Math.max(24, viewW / 28);
+    for (let x = dotStep * 0.5; x < viewW; x += dotStep) {
+      for (let y = dotStep * 0.5; y < horizonY - 8; y += dotStep) {
+        ctx.fillRect(x, y, 1.5, 1.5);
+      }
+    }
+
+    // Horizon line & subtle red system glow
+    ctx.strokeStyle = "#3f3f46";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(viewW, horizonY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ff3b2f";
+    ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(centerX - topW * 0.65, horizonY);
+    ctx.lineTo(centerX + topW * 0.65, horizonY);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Horizon SYSTEM CORE marker
+    const coreW = Math.min(136, topW * 0.72);
+    ctx.fillStyle = "#111113";
+    ctx.strokeStyle = "#3f3f46";
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(centerX - coreW / 2, horizonY - 24, coreW, 24);
+    ctx.strokeRect(centerX - coreW / 2, horizonY - 24, coreW, 24);
+    ctx.fillStyle = "#e4e4e7";
+    ctx.font = "700 10.5px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SYSTEM CORE", centerX, horizonY - 12);
+
+    // 2. Perspective Track Deck
+    ctx.fillStyle = "#111113";
+    ctx.beginPath();
+    ctx.moveTo(centerX - topW / 2, horizonY);
+    ctx.lineTo(centerX + topW / 2, horizonY);
+    ctx.lineTo(centerX + botW / 2, bottomY);
+    ctx.lineTo(centerX - botW / 2, bottomY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated scrolling crossbars (depth cues!)
+    const barCount = 8;
+    for (let i = 0; i < barCount; i++) {
+      const z = ((i / barCount) + (isReducedMotion ? 0 : trackScroll / barCount)) % 1;
+      const p = Math.pow(z, 1.48);
+      const y = horizonY + (bottomY - horizonY) * p;
+      const w = topW + (botW - topW) * p;
+      ctx.strokeStyle = z > 0.55 ? "#3f3f46" : "#27272a";
+      ctx.lineWidth = 1 + p * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(centerX - w / 2, y);
+      ctx.lineTo(centerX + w / 2, y);
+      ctx.stroke();
+    }
+
+    // Crisp outer rails (enhanced visibility!)
+    ctx.strokeStyle = "#52525b";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(centerX - topW / 2, horizonY);
+    ctx.lineTo(centerX - botW / 2, bottomY);
+    ctx.moveTo(centerX + topW / 2, horizonY);
+    ctx.lineTo(centerX + botW / 2, bottomY);
+    ctx.stroke();
+
+    // Crisp inner lane dividers (clearly visible without clutter)
+    ctx.strokeStyle = "#52525b";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = isReducedMotion ? 0 : -trackScroll * 180;
+    for (let i = 1; i < LANE_COUNT; i++) {
+      const frac = i / LANE_COUNT - 0.5;
+      ctx.beginPath();
+      ctx.moveTo(centerX + topW * frac, horizonY);
+      ctx.lineTo(centerX + botW * frac, bottomY);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 3. Draw entities back-to-front
+    const sorted = [...entities].sort((a, b) => a.z - b.z);
+    for (const ent of sorted) {
+      if (ent.z < 0.02) continue;
+      const { x, y, scale, laneW } = project(ent.lane, ent.z);
+
+      if (ent.type === "block") {
+        const w = laneW * 0.72;
+        const h = 44 * scale;
+        ctx.fillStyle = "#1f1212";
+        ctx.strokeStyle = "#ff3b2f";
+        ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+        ctx.fillRect(x - w / 2, y - h, w, h);
+        ctx.strokeRect(x - w / 2, y - h, w, h);
+        // Inner warning stripe
+        ctx.fillStyle = "#ff3b2f";
+        ctx.fillRect(x - w * 0.36, y - h * 0.58, w * 0.72, Math.max(2, 5 * scale));
+      } else if (ent.type === "low") {
+        const w = laneW * 0.8;
+        const h = 16 * scale;
+        const lift = 6 * scale;
+        ctx.fillStyle = "#ff3b2f";
+        ctx.fillRect(x - w / 2, y - lift - h, w, h);
+        ctx.fillStyle = "#fafafa";
+        ctx.fillRect(x - w * 0.42, y - lift - h * 0.55, w * 0.84, Math.max(1.5, 2.5 * scale));
+        // Side posts
+        ctx.fillStyle = "#3f3f46";
+        ctx.fillRect(x - w / 2, y - lift - h - 4 * scale, 4 * scale, h + lift + 4 * scale);
+        ctx.fillRect(x + w / 2 - 4 * scale, y - lift - h - 4 * scale, 4 * scale, h + lift + 4 * scale);
+      } else if (ent.type === "fragment") {
+        const r = 15 * scale;
+        const cy = y - 22 * scale;
+        ctx.fillStyle = "#fafafa";
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, cy - r);
+        ctx.lineTo(x + r * 0.85, cy);
+        ctx.lineTo(x, cy + r);
+        ctx.lineTo(x - r * 0.85, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff3b2f";
+        ctx.beginPath();
+        ctx.moveTo(x, cy - r * 0.45);
+        ctx.lineTo(x + r * 0.38, cy);
+        ctx.lineTo(x, cy + r * 0.45);
+        ctx.lineTo(x - r * 0.38, cy);
+        ctx.closePath();
+        ctx.fill();
+      } else if (ent.type === "core") {
+        const r = 17 * scale;
+        const cy = y - 24 * scale;
+        ctx.fillStyle = "rgba(255, 59, 47, 0.25)";
+        ctx.beginPath();
+        ctx.arc(x, cy, r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1f1212";
+        ctx.strokeStyle = "#ff3b2f";
+        ctx.lineWidth = Math.max(1.8, 2.6 * scale);
+        ctx.beginPath();
+        ctx.arc(x, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fafafa";
+        ctx.beginPath();
+        ctx.arc(x, cy, r * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4. Draw Player Runner Ship (distinct white/red marker)
+    const pProj = project(playerX, 0.89);
+    const px = pProj.x;
+    const groundY = pProj.y;
+    const py = groundY - jumpHeight * (54 * pProj.scale);
+    const s = pProj.scale;
+
+    // Ground shadow shrinks during jump
+    ctx.fillStyle = "rgba(255, 59, 47, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(px, groundY, (32 - jumpHeight * 12) * s, (7 - jumpHeight * 2.5) * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle banking tilt when moving between lanes
+    const tilt = (playerLane - playerX) * 0.24;
+    ctx.save();
+    ctx.translate(px, py - 24 * s);
+    ctx.rotate(tilt);
+
+    ctx.fillStyle = "#ff3b2f";
+    ctx.strokeStyle = "#fafafa";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -28 * s);
+    ctx.lineTo(24 * s, 18 * s);
+    ctx.lineTo(0, 8 * s);
+    ctx.lineTo(-24 * s, 18 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#09090b";
+    ctx.beginPath();
+    ctx.arc(0, -4 * s, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Particles & score popups
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = "800 13px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    for (const pop of popups) {
+      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+
+    // Brief subtle core-collect flash
+    if (flashAlpha > 0 && !isReducedMotion) {
+      ctx.fillStyle = `rgba(255, 59, 47, ${flashAlpha})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (mode !== "playing") return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
+    lastFrameAt = now;
+    update(dt);
+    if (mode === "playing") {
+      render();
+      rafId = window.requestAnimationFrame(loop);
+    }
+  }
+
+  // Event wiring: Buttons
+  $("btn-start").addEventListener("click", startRun);
+  $("btn-pause").addEventListener("click", togglePause);
+  $("btn-resume").addEventListener("click", togglePause);
+  $("btn-restart-pause").addEventListener("click", startRun);
+  $("btn-exit").addEventListener("click", exitToTitle);
+  $("btn-play-again").addEventListener("click", startRun);
+  $("btn-go-home").addEventListener("click", exitToTitle);
+
+  // Mobile touch buttons
+  $("touch-left").addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    advanceAfterTask();
-  }
-});
+    moveLane(-1);
+  });
+  $("touch-right").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    moveLane(1);
+  });
+  $("touch-jump").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    triggerJump();
+  });
 
-// Initialize
-setMode("standard");
-showBestOnBoot();
-setView("boot");
-runBootSequence();
+  // Swipe gestures on arena
+  let touchStartX = null;
+  let touchStartY = null;
+  arena.addEventListener("pointerdown", (e) => {
+    if (mode !== "playing" || e.target.closest("#overlay-pause")) return;
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+  });
+  arena.addEventListener("pointerup", (e) => {
+    if (touchStartX === null || touchStartY === null || mode !== "playing") return;
+    const dx = e.clientX - touchStartX;
+    const dy = e.clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      moveLane(dx > 0 ? 1 : -1);
+    } else if (dy < -24) {
+      triggerJump();
+    }
+  });
+
+  // Keyboard controls
+  window.addEventListener("keydown", (e) => {
+    const k = e.key;
+    if (mode === "start" && (k === "Enter" || k === " ")) {
+      e.preventDefault();
+      startRun();
+      return;
+    }
+    if (mode === "gameover" && (k === "r" || k === "R" || k === "Enter")) {
+      e.preventDefault();
+      startRun();
+      return;
+    }
+    if (k === "Escape" || k === "p" || k === "P") {
+      if (mode === "playing" || mode === "paused") {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+    if (mode !== "playing") return;
+    if (k === "ArrowLeft" || k === "a" || k === "A") {
+      e.preventDefault();
+      moveLane(-1);
+    } else if (k === "ArrowRight" || k === "d" || k === "D") {
+      e.preventDefault();
+      moveLane(1);
+    } else if (k === " " || k === "ArrowUp" || k === "w" || k === "W") {
+      e.preventDefault();
+      triggerJump();
+    }
+  });
+
+  // Auto-pause when tab loses visibility
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && mode === "playing") {
+      togglePause();
+    }
+  });
+
+  // Responsive canvas sizing
+  window.addEventListener("resize", resizeCanvas);
+  if (typeof window.ResizeObserver === "function") {
+    new window.ResizeObserver(resizeCanvas).observe(arena);
+  }
+
+  // Initial state
+  bestScore = readBest();
+  updateHud();
+  setScreen("start");
+})();
