@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 286" width="100%" role="img" aria-labelledby="dd-title dd-desc">
   <title id="dd-title">Deploy day — 156 real GitHub contributions</title>
-  <desc id="dd-desc">Real GitHub contribution calendar for @fatimasafwa30 from 2025-12-28 to 2026-12-31. Total: 156 contributions across 32 active days (peak 17 (2026-08-30)). A red Deploy cursor sweeps across all 53 weeks, lighting up active days, then displays the total and loops. Reduced motion displays the completed static graph.</desc>
+  <desc id="dd-desc">Real GitHub contribution calendar for @fatimasafwa30 from 2025-12-28 to 2027-01-01. Total: 156 contributions across 32 active days (peak 17 (2026-08-30)). A red Deploy cursor sweeps across all 53 weeks, lighting up active days, then displays the total and loops. Reduced motion displays the completed static graph.</desc>
 
   <defs>
     <style>
@@ -226,7 +226,7 @@
     <circle cx="34" cy="26" r="4.5" fill="#27272a"/>
     <circle cx="50" cy="26" r="4.5" fill="#27272a"/>
     <circle cx="66" cy="26" r="4.5" fill="#ff3b2f"/>
-    <text x="82" y="30" class="font-mono txt-muted" font-size="12.5" font-weight="500">deploy-day · 2025-12-28 → 2026-12-31</text>
+    <text x="82" y="30" class="font-mono txt-muted" font-size="12.5" font-weight="500">deploy-day · 2025-12-28 → 2027-01-01</text>
 
     <!-- Status Pills -->
     <g class="status-sweeping">
@@ -652,6 +652,7 @@
       <rect x="627.2" y="158.2" width="9" height="9" rx="2" fill="#18181b" stroke="#232327" stroke-width="0.6"/>
       <rect x="627.2" y="169.3" width="9" height="9" rx="2" fill="#18181b" stroke="#232327" stroke-width="0.6"/>
       <rect x="627.2" y="180.4" width="9" height="9" rx="2" fill="#18181b" stroke="#232327" stroke-width="0.6"/>
+      <rect x="627.2" y="191.5" width="9" height="9" rx="2" fill="#18181b" stroke="#232327" stroke-width="0.6"/>
     </g>
 
     <!-- Real active day overlays (light up as Deploy cursor sweeps over them) -->
